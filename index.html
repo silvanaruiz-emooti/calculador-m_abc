@@ -1,0 +1,3530 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M-ABC2 - Hoja de registro</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); overflow: hidden; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; text-align: center; }
+        .header h1 { font-size: 28px; margin-bottom: 10px; }
+        .student-info { background: rgba(255,255,255,0.2); padding: 15px; border-radius: 10px; margin-top: 15px; }
+        .student-info p { margin: 5px 0; font-size: 14px; }
+        .content { padding: 30px; display: flex; flex-wrap: wrap; gap: 30px; }
+        .col-pruebas { flex: 1; min-width: 320px; }
+        .col-resultados { width: 280px; }
+        .bloque { margin-bottom: 24px; border: 2px solid #e0e0e0; border-radius: 15px; overflow: hidden; }
+        .bloque-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 12px 20px; font-size: 18px; font-weight: bold; }
+        .bloque-content { padding: 16px; }
+        .item { background: #f8f9fa; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; border-left: 4px solid #667eea; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+        .item:last-child { margin-bottom: 0; }
+        .item-label { font-size: 14px; font-weight: 600; color: #333; flex: 1; min-width: 200px; }
+        .item-inputs { display: flex; align-items: center; gap: 12px; }
+        .item-inputs label { font-size: 13px; color: #666; }
+        .item-inputs input[type="number"] { width: 70px; padding: 8px 10px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px; }
+        .item-inputs input:focus { outline: none; border-color: #667eea; }
+        .escalar-readonly { min-width: 36px; padding: 6px 10px; background: #e8eaf6; border-radius: 6px; font-weight: bold; text-align: center; font-size: 14px; }
+        .box-resultado { background: linear-gradient(135deg, #e8eaf6 0%, #c5cae9 100%); border: 2px solid #667eea; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+        .box-resultado h3 { font-size: 16px; color: #333; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(0,0,0,0.1); }
+        .box-resultado .fila { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 14px; align-items: center; }
+        .box-resultado .fila .valor { font-weight: bold; min-width: 3ch; text-align: right; flex-shrink: 0; }
+        .box-total { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 12px; padding: 20px; margin-top: 8px; }
+        .box-total h3 { font-size: 18px; margin-bottom: 12px; }
+        .box-total .fila { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 15px; }
+        .box-total .valor { font-weight: bold; }
+        .edad-row { margin-bottom: 20px; padding: 12px; background: #f0f4ff; border-radius: 10px; }
+        .edad-row label { margin-right: 8px; font-weight: 500; }
+        .edad-row input { width: 60px; padding: 6px 10px; margin-right: 16px; border: 2px solid #e0e0e0; border-radius: 6px; }
+        .submit-container { text-align: center; padding: 30px; background: #f8f9fa; width: 100%; }
+        .btn-submit { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 15px 50px; font-size: 18px; font-weight: bold; border-radius: 50px; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4); }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6); }
+        .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .error-message { background: #f8d7da; color: #721c24; padding: 15px; border-radius: 10px; margin: 20px 0; border-left: 4px solid #f5c6cb; }
+        .success-message { background: #d4edda; color: #155724; padding: 15px; border-radius: 10px; margin: 20px 0; border-left: 4px solid #c3e6cb; text-align: center; }
+        .nota-dual { color: #667eea; cursor: help; font-weight: bold; }
+        .criterios-toggle { margin-top: 12px; font-size: 13px; color: #667eea; cursor: pointer; text-decoration: underline; }
+        .criterios-box { display: none; margin-top: 16px; padding: 16px; background: #f0f4ff; border-radius: 10px; border: 1px solid #c5cae9; max-height: 400px; overflow-y: auto; }
+        .criterios-box h4 { font-size: 14px; color: #333; margin: 12px 0 6px; }
+        .criterios-box h4:first-child { margin-top: 0; }
+        .criterios-box .item-preg { font-size: 13px; margin-bottom: 10px; }
+        .criterios-box .item-preg strong { color: #555; }
+        .criterios-box .criterio { font-size: 12px; color: #666; margin-left: 8px; }
+    </style>
+</head>
+<body>
+    <!-- Baremos MABC-2: este script asigna los datos a window.__MABC2_BAREMOS para que el formulario los use -->
+    <script id="mabc2-baremos-embed">window.__MABC2_BAREMOS = {
+  "_info": "MABC-2 Baremos. Tabla 1: puntuación directa → escalar por prueba y edad. Tabla 2: suma dimensión → escalar+percentil. Tabla 3a: puntuación total → escalar+percentil.",
+  "_nota_dual": "Pruebas con dos extremidades (marcadas dual:true): calcular PE de cada sub-prueba por separado, sumar y dividir entre 2. Si resultado > 10 redondear al alza; si < 10 redondear a la baja.",
+
+  "hoja_registro": {
+    "_desc": "Preguntas/campos del formulario de identificación y fechas de la hoja de registro.",
+    "preguntas": [
+      { "id": "apellidos", "label": "Apellidos:", "tipo": "texto", "columna": "identificacion" },
+      { "id": "nombre", "label": "Nombre:", "tipo": "texto", "columna": "identificacion" },
+      { "id": "centro", "label": "Centro (escuela, colegio):", "tipo": "texto", "columna": "identificacion" },
+      { "id": "evaluado_por", "label": "Evaluado por:", "tipo": "texto", "columna": "identificacion" },
+      { "id": "sexo", "label": "Sexo:", "tipo": "radio", "nombre": "sexo", "opciones": [{"valor": "varon", "texto": "varón"}, {"valor": "mujer", "texto": "mujer"}], "columna": "identificacion" },
+      { "id": "curso", "label": "Curso:", "tipo": "texto", "columna": "identificacion" },
+      { "id": "mano_preferida", "label": "Mano preferida (para escribir):", "tipo": "radio", "nombre": "mano", "opciones": [{"valor": "derecha", "texto": "derecha"}, {"valor": "izquierda", "texto": "izquierda"}], "columna": "identificacion" },
+      { "id": "fecha_evaluacion", "label": "Fecha de evaluación:", "tipo": "fecha", "ids": ["fe_dia", "fe_mes", "fe_ano"], "placeholders": ["D", "M", "Año"], "columna": "fechas" },
+      { "id": "fecha_nacimiento", "label": "Fecha de nacimiento:", "tipo": "fecha", "ids": ["fn_dia", "fn_mes", "fn_ano"], "placeholders": ["D", "M", "Año"], "columna": "fechas" },
+      { "id": "edad_cronologica", "label": "Edad cronológica:", "tipo": "edad", "ids": ["ay", "am"], "placeholders": ["Años", "M"], "columna": "fechas" },
+      { "id": "lista_observacion_completada", "label": "Lista de Observación Conductual ¿Completada?", "tipo": "radio", "nombre": "lista_obs", "opciones": [{"valor": "si", "texto": "Sí"}, {"valor": "no", "texto": "No"}], "columna": "fechas" }
+    ]
+  },
+
+  "tabla2_dimensiones": {
+    "_desc": "Suma de puntuaciones escalares de cada dimensión → puntuación escalar de dimensión + percentil",
+    "columnas": ["pe_escalar", "destreza_manual_min", "destreza_manual_max", "punteria_atrape_min", "punteria_atrape_max", "equilibrio_min", "equilibrio_max", "percentil"],
+    "filas": [
+      {"pe":19, "dm_min":48,  "dm_max":null, "pa_min":34,  "pa_max":null, "e_min":45,  "e_max":null, "pc":99.9},
+      {"pe":18, "dm_min":46,  "dm_max":47,   "pa_min":32,  "pa_max":33,   "e_min":43,  "e_max":44,   "pc":99.5},
+      {"pe":17, "dm_min":44,  "dm_max":45,   "pa_min":31,  "pa_max":31,   "e_min":41,  "e_max":42,   "pc":99},
+      {"pe":16, "dm_min":41,  "dm_max":43,   "pa_min":29,  "pa_max":30,   "e_min":39,  "e_max":40,   "pc":98},
+      {"pe":15, "dm_min":40,  "dm_max":40,   "pa_min":27,  "pa_max":28,   "e_min":38,  "e_max":38,   "pc":95},
+      {"pe":14, "dm_min":37,  "dm_max":39,   "pa_min":26,  "pa_max":26,   "e_min":36,  "e_max":37,   "pc":91},
+      {"pe":13, "dm_min":35,  "dm_max":36,   "pa_min":24,  "pa_max":25,   "e_min":35,  "e_max":35,   "pc":84},
+      {"pe":12, "dm_min":33,  "dm_max":34,   "pa_min":23,  "pa_max":23,   "e_min":33,  "e_max":34,   "pc":75},
+      {"pe":11, "dm_min":31,  "dm_max":32,   "pa_min":21,  "pa_max":22,   "e_min":31,  "e_max":32,   "pc":63},
+      {"pe":10, "dm_min":29,  "dm_max":30,   "pa_min":20,  "pa_max":20,   "e_min":30,  "e_max":30,   "pc":50},
+      {"pe":9,  "dm_min":27,  "dm_max":28,   "pa_min":18,  "pa_max":19,   "e_min":28,  "e_max":29,   "pc":37},
+      {"pe":8,  "dm_min":25,  "dm_max":26,   "pa_min":16,  "pa_max":17,   "e_min":27,  "e_max":27,   "pc":25},
+      {"pe":7,  "dm_min":23,  "dm_max":24,   "pa_min":15,  "pa_max":15,   "e_min":25,  "e_max":26,   "pc":16},
+      {"pe":6,  "dm_min":21,  "dm_max":22,   "pa_min":13,  "pa_max":14,   "e_min":23,  "e_max":24,   "pc":9},
+      {"pe":5,  "dm_min":18,  "dm_max":20,   "pa_min":11,  "pa_max":12,   "e_min":21,  "e_max":22,   "pc":5},
+      {"pe":4,  "dm_min":16,  "dm_max":17,   "pa_min":10,  "pa_max":10,   "e_min":20,  "e_max":20,   "pc":2},
+      {"pe":3,  "dm_min":15,  "dm_max":15,   "pa_min":9,   "pa_max":9,    "e_min":19,  "e_max":19,   "pc":1},
+      {"pe":2,  "dm_min":12,  "dm_max":14,   "pa_min":6,   "pa_max":8,    "e_min":16,  "e_max":18,   "pc":0.5},
+      {"pe":1,  "dm_min":null,"dm_max":11,   "pa_min":null,"pa_max":5,    "e_min":null,"e_max":15,   "pc":0.1}
+    ]
+  },
+
+  "tabla3a_total": {
+    "_desc": "Puntuación total del test → puntuación escalar total + percentil",
+    "filas": [
+      {"pe":19, "min":112,  "max":null, "pc":99.9},
+      {"pe":18, "min":108,  "max":110,  "pc":99.5},
+      {"pe":17, "min":105,  "max":107,  "pc":99},
+      {"pe":16, "min":100,  "max":104,  "pc":98},
+      {"pe":15, "min":97,   "max":99,   "pc":95},
+      {"pe":14, "min":93,   "max":96,   "pc":91},
+      {"pe":13, "min":89,   "max":92,   "pc":84},
+      {"pe":12, "min":85,   "max":88,   "pc":75},
+      {"pe":11, "min":82,   "max":84,   "pc":63},
+      {"pe":10, "min":78,   "max":81,   "pc":50},
+      {"pe":9,  "min":74,   "max":77,   "pc":37},
+      {"pe":8,  "min":70,   "max":73,   "pc":25},
+      {"pe":7,  "min":66,   "max":69,   "pc":16},
+      {"pe":6,  "min":63,   "max":65,   "pc":9},
+      {"pe":5,  "min":58,   "max":62,   "pc":5},
+      {"pe":4,  "min":55,   "max":57,   "pc":2},
+      {"pe":3,  "min":53,   "max":54,   "pc":1},
+      {"pe":2,  "min":47,   "max":52,   "pc":0.5},
+      {"pe":1,  "min":null, "max":46,   "pc":0.1}
+    ]
+  },
+
+  "tabla1_por_edad": {
+    "_desc": "Para cada grupo de edad: puntuación directa de cada prueba → puntuación escalar (1-19). null = sin límite. '-' o ausencia = PE no alcanzable en ese rango.",
+    "4_0-4_5": {
+  "_desc": "Edad 4:0 - 4:5.",
+  "DM1_mano_preferida": {
+    "19": null, "18": null, "17": null, "16": null, "15": null,
+    "14": [null, 6],
+    "13": [7, 7],
+    "12": [8, 8],
+    "11": [9, 10],
+    "10": [11, 11],
+    "9": [12, 13],
+    "8": [14, 14],
+    "7": [15, 15],
+    "6": [16, 18],
+    "5": [19, 19],
+    "4": [20, 22],
+    "3": [23, 24],
+    "2": null,
+    "1": [26, null]
+  },
+  "DM1_mano_no_preferida": {
+    "19": null, "18": null, "17": null, "16": null, "15": null,
+    "14": [null, 8],
+    "13": [9, 9],
+    "12": [10, 10],
+    "11": [11, 11],
+    "10": [12, 13],
+    "9": [14, 15],
+    "8": [16, 18],
+    "7": [19, 19],
+    "6": [20, 21],
+    "5": [22, 23],
+    "4": [24, 25],
+    "3": [26, 27],
+    "2": null,
+    "1": [28, null]
+  },
+  "DM2_enhebrar_cuentas": {
+    "19": null, "18": null, "17": null,
+    "16": null,
+    "15": [null, 17],
+    "14": [19, 20],
+    "13": [21, 24],
+    "12": [25, 27],
+    "11": [28, 30],
+    "10": [31, 34],
+    "9": [35, 40],
+    "8": [41, 43],
+    "7": [44, 50],
+    "6": [51, 54],
+    "5": [55, 58],
+    "4": [59, 63],
+    "3": [64, 68],
+    "2": [69, 73],
+    "1": [75, null]
+  },
+  "DM3_dibujar_trazado": {
+    "19": null, "18": null, "17": null, "16": null, "15": null, "14": null,
+    "13": [0, 0],
+    "12": [1, 1],
+    "11": [2, 2],
+    "10": [3, 3],
+    "9": [4, 4],
+    "8": [5, 5],
+    "7": [6, 6],
+    "6": [7, 7],
+    "5": [8, 8],
+    "4": [9, 9],
+    "3": [10, 10],
+    "2": [11, 11],
+    "1": [13, null]
+  },
+  "PA1_atrapar_saquito": {
+    "19": null, "18": null, "17": null, "16": null, "15": null,
+    "14": [10, 10],
+    "13": null,
+    "12": [9, 9],
+    "11": [8, 8],
+    "10": null,
+    "9": [7, 7],
+    "8": [6, 6],
+    "7": null,
+    "6": [5, 5],
+    "5": [4, 4],
+    "4": [3, 3],
+    "3": null,
+    "2": [2, 2],
+    "1": [1, 1]
+  },
+  "PA2_lanzar_diana": {
+    "19": null,
+    "18": [10, 10],
+    "17": [9, 9],
+    "16": null,
+    "15": [8, 8],
+    "14": [7, 7],
+    "13": null,
+    "12": [6, 6],
+    "11": [5, 5],
+    "10": null,
+    "9": [4, 4],
+    "8": [3, 3],
+    "7": [2, 2],
+    "6": null,
+    "5": [1, 1],
+    "4": null,
+    "3": [0, 0],
+    "2": null,
+    "1": null
+  },
+  "E1_mejor_pierna": {
+    "19": null, "18": null, "17": null,
+    "16": [30, 30],
+    "15": [25, 29],
+    "14": [22, 24],
+    "13": [19, 21],
+    "12": [16, 18],
+    "11": [14, 15],
+    "10": [11, 13],
+    "9": [8, 10],
+    "8": [5, 7],
+    "7": [2, 4],
+    "6": [0, 1],
+    "5": null, "4": null, "3": null, "2": null, "1": null
+  },
+  "E1_otra_pierna": {
+    "19": [28, 30],
+    "18": [25, 27],
+    "17": [23, 24],
+    "16": [21, 22],
+    "15": [19, 20],
+    "14": [16, 18],
+    "13": [14, 15],
+    "12": [12, 13],
+    "11": [10, 11],
+    "10": [9, 9],
+    "9": [6, 8],
+    "8": [3, 5],
+    "7": [1, 2],
+    "6": [0, 0],
+    "5": null, "4": null, "3": null, "2": null, "1": null
+  },
+  "E2_andar_puntillas": {
+    "19": null, "18": null, "17": null, "16": null, "15": null, "14": null,
+    "13": [15, 15],
+    "12": [14, 14],
+    "11": [13, 13],
+    "10": [11, 12],
+    "9": [10, 10],
+    "8": [9, 9],
+    "7": [7, 8],
+    "6": [6, 6],
+    "5": [5, 5],
+    "4": [3, 4],
+    "3": [2, 2],
+    "2": [0, 1],
+    "1": null
+  },
+  "E3_saltar_alfombrillas": {
+    "19": null, "18": null, "17": null, "16": null, "15": null, "14": null,
+    "13": null,
+    "12": null,
+    "11": [5, 5],
+    "10": null,
+    "9": null,
+    "8": [4, 4],
+    "7": null,
+    "6": null,
+    "5": null,
+    "4": [3, 3],
+    "3": [1, 2],
+    "2": [0, 0],
+    "1": null
+  }
+},
+
+    "4_6-4_11": {
+  "_desc": "Edad 4:6 - 4:11.",
+  "DM1_mano_preferida": {
+    "19": null, "18": null, "17": null, "16": null, "15": null,
+    "14": [null, 6],
+    "13": [7, 7],
+    "12": [8, 8],
+    "11": [9, 9],
+    "10": [10, 10],
+    "9": [11, 11],
+    "8": [12, 14],
+    "7": null,
+    "6": [15, 15],
+    "5": null,
+    "4": [16, 16],
+    "3": null,
+    "2": null,
+    "1": [18, null]
+  },
+  "DM1_mano_no_preferida": {
+    "19": null, "18": null, "17": null, "16": null, "15": null,
+    "14": [null, 7],
+    "13": null,
+    "12": [8, 8],
+    "11": [9, 9],
+    "10": [10, 10],
+    "9": [11, 11],
+    "8": [12, 12],
+    "7": null,
+    "6": [13, 13],
+    "5": [14, 14],
+    "4": [15, 16],
+    "3": [17, 22],
+    "2": null,
+    "1": [24, null]
+  },
+  "DM2_enhebrar_cuentas": {
+    "19": null, "18": null, "17": null, "16": null,
+    "15": [null, 17],
+    "14": [19, 21],
+    "13": [22, 24],
+    "12": [25, 27],
+    "11": [28, 31],
+    "10": [32, 34],
+    "9": [35, 40],
+    "8": [41, 45],
+    "7": [46, 47],
+    "6": [48, 50],
+    "5": [51, 54],
+    "4": [55, 59],
+    "3": [60, 63],
+    "2": [64, 68],
+    "1": [70, null]
+  },
+  "DM3_dibujar_trazado": {
+    "19": null, "18": null, "17": null, "16": null, "15": null, "14": null,
+    "13": [0, 0],
+    "12": [1, 1],
+    "11": null,
+    "10": [2, 2],
+    "9": [3, 3],
+    "8": [4, 4],
+    "7": [5, 5],
+    "6": [6, 6],
+    "5": [7, 7],
+    "4": [8, 8],
+    "3": [9, 9],
+    "2": null,
+    "1": [11, null]
+  },
+  "PA1_atrapar_saquito": {
+    "19": null, "18": null, "17": null, "16": null, "15": null,
+    "14": [10, 10],
+    "13": null,
+    "12": [9, 9],
+    "11": [8, 8],
+    "10": null,
+    "9": [7, 7],
+    "8": [6, 6],
+    "7": null,
+    "6": [5, 5],
+    "5": [4, 4],
+    "4": null,
+    "3": [0, 3],
+    "2": null,
+    "1": null
+  },
+  "PA2_lanzar_diana": {
+    "19": [10, 10],
+    "18": null,
+    "17": [9, 9],
+    "16": null,
+    "15": [8, 8],
+    "14": [7, 7],
+    "13": null,
+    "12": [6, 6],
+    "11": [5, 5],
+    "10": null,
+    "9": [4, 4],
+    "8": [3, 3],
+    "7": null,
+    "6": [2, 2],
+    "5": [1, 1],
+    "4": null,
+    "3": [0, 0],
+    "2": null,
+    "1": null
+  },
+  "E1_mejor_pierna": {
+    "19": null, "18": null, "17": null,
+    "16": [30, 30],
+    "15": [27, 29],
+    "14": [22, 26],
+    "13": [18, 21],
+    "12": [16, 17],
+    "11": [13, 15],
+    "10": [11, 12],
+    "9": [8, 10],
+    "8": [5, 7],
+    "7": [3, 4],
+    "6": [0, 2],
+    "5": null, "4": null, "3": null, "2": null, "1": null
+  },
+  "E1_otra_pierna": {
+    "19": [27, 30],
+    "18": [25, 26],
+    "17": [23, 24],
+    "16": [21, 22],
+    "15": [19, 20],
+    "14": [17, 18],
+    "13": [14, 16],
+    "12": [12, 13],
+    "11": [10, 11],
+    "10": [8, 9],
+    "9": [5, 7],
+    "8": [3, 4],
+    "7": null,
+    "6": null,
+    "5": [2, 2],
+    "4": null,
+    "3": [0, 1],
+    "2": null,
+    "1": null
+  },
+  "E2_andar_puntillas": {
+    "19": null, "18": null, "17": null, "16": null, "15": null, "14": null,
+    "13": [15, 15],
+    "12": [14, 14],
+    "11": [13, 13],
+    "10": [11, 12],
+    "9": [10, 10],
+    "8": [9, 9],
+    "7": [7, 8],
+    "6": [6, 6],
+    "5": [5, 5],
+    "4": [3, 4],
+    "3": [0, 2],
+    "2": null,
+    "1": null
+  },
+  "E3_saltar_alfombrillas": {
+    "19": null, "18": null, "17": null, "16": null, "15": null, "14": null,
+    "13": null,
+    "12": null,
+    "11": [5, 5],
+    "10": null,
+    "9": null,
+    "8": [4, 4],
+    "7": null,
+    "6": null,
+    "5": null,
+    "4": [3, 3],
+    "3": [1, 2],
+    "2": null,
+    "1": [0, 0]
+  }
+},
+
+  "5_0-5_11": {
+  "_desc": "Edad 5:0 - 5:11. Introducir monedas (DM1), Enhebrar cuentas (DM2), Dibujar trazado (DM3), Atrapar saquito (PA1), Lanzar saquito diana (PA2), Equilibrio una pierna (E1), Andar puntillas (E2), Saltar alfombrillas (E3). Tabla 1 escaneada.",
+
+  "DM1_mano_preferida": {
+    "19": null, "18": null, "17": null,
+    "16": [null,7],
+    "15": [9,10],
+    "14": [11,12],
+    "13": [13,13],
+    "12": [14,15],
+    "11": [16,16],
+    "10": [17,18],
+    "9": [19,19],
+    "8": [20,21],
+    "7": [22,23],
+    "6": [24,24],
+    "5": [25,26],
+    "4": [27,27],
+    "3": [28,29],
+    "2": [30,31],
+    "1": [33,null]
+  },
+
+  "DM1_mano_no_preferida": {
+    "19": null, "18": null,
+    "17": [null,7],
+    "16": [9,9],
+    "15": [10,11],
+    "14": [12,13],
+    "13": [14,15],
+    "12": [16,17],
+    "11": [18,19],
+    "10": [20,21],
+    "9": [22,23],
+    "8": [24,25],
+    "7": [26,27],
+    "6": [28,29],
+    "5": [30,30],
+    "4": [31,32],
+    "3": [33,34],
+    "2": [35,36],
+    "1": [38,null]
+  },
+
+  "DM2_enhebrar_cuentas": {
+    "19": null, "18": null, "17": null, "16": null,
+    "15": [null,21],
+    "14": [23,27],
+    "13": [28,34],
+    "12": [35,39],
+    "11": [40,44],
+    "10": [45,49],
+    "9": [50,54],
+    "8": [55,60],
+    "7": [61,65],
+    "6": [66,70],
+    "5": [71,75],
+    "4": [76,80],
+    "3": [81,85],
+    "2": [86,91],
+    "1": [93,null]
+  },
+
+  "DM3_dibujar_trazado": {
+    "19": null, "18": null, "17": null, "16": null, "15": null, "14": null,
+    "13": null,
+    "12": null,
+    "11": [0,0],
+    "10": null,
+    "9": [1,1],
+    "8": null,
+    "7": [2,2],
+    "6": null,
+    "5": [3,3],
+    "4": null,
+    "3": [4,4],
+    "2": null,
+    "1": [6,null]
+  },
+
+  "PA1_atrapar_saquito": {
+    "19": null, "18": null, "17": null, "16": null, "15": null, "14": null,
+    "13": [10,10],
+    "12": [9,9],
+    "11": null,
+    "10": [8,8],
+    "9": null,
+    "8": [7,7],
+    "7": null,
+    "6": [6,6],
+    "5": null,
+    "4": [5,5],
+    "3": [4,4],
+    "2": null,
+    "1": [0,3]
+  },
+
+  "PA2_lanzar_diana": {
+    "19": null, "18": null, "17": null,
+    "16": [10,10],
+    "15": null,
+    "14": [9,9],
+    "13": [8,8],
+    "12": [7,7],
+    "11": [6,6],
+    "10": null,
+    "9": [5,5],
+    "8": [4,4],
+    "7": [3,3],
+    "6": null,
+    "5": [2,2],
+    "4": [1,1],
+    "3": [0,0],
+    "2": null,
+    "1": null
+  },
+
+  "E1_mejor_pierna": {
+    "19": null, "18": null, "17": null, "16": null, "15": null, "14": null,
+    "13": [28,30],
+    "12": [25,27],
+    "11": [22,24],
+    "10": [19,21],
+    "9": [16,18],
+    "8": [13,15],
+    "7": [9,12],
+    "6": [6,8],
+    "5": [3,5],
+    "4": [0,2],
+    "3": null, "2": null, "1": null
+  },
+
+  "E1_otra_pierna": {
+    "19": null, "18": null, "17": null, "16": null,
+    "15": [28,30],
+    "14": [26,27],
+    "13": [23,25],
+    "12": [20,22],
+    "11": [17,19],
+    "10": [14,16],
+    "9": [11,13],
+    "8": [8,10],
+    "7": [5,7],
+    "6": [2,4],
+    "5": [0,1],
+    "4": null, "3": null, "2": null, "1": null
+  },
+
+  "E2_andar_puntillas": {
+    "19": null, "18": null, "17": null, "16": null, "15": null, "14": null,
+    "13": null,
+    "12": [15,15],
+    "11": [14,14],
+    "10": [13,13],
+    "9": [12,12],
+    "8": [11,11],
+    "7": [10,10],
+    "6": [9,9],
+    "5": [8,8],
+    "4": [7,7],
+    "3": [5,6],
+    "2": [4,4],
+    "1": [0,3]
+  },
+
+  "E3_saltar_alfombrillas": {
+    "19": null, "18": null, "17": null, "16": null, "15": null, "14": null,
+    "13": null, "12": null,
+    "11": [5,5],
+    "10": null,
+    "9": null,
+    "8": [4,4],
+    "7": null,
+    "6": [3,3],
+    "5": null,
+    "4": [2,2],
+    "3": null,
+    "2": [1,1],
+    "1": [0,0]
+  }
+},
+
+"6_0-6_11": {
+  "_desc": "Edad 6:0 - 6:11. Introducir monedas (DM1), Enhebrar cuentas (DM2), Dibujar trazado (DM3), Atrapar saquito (PA1), Lanzar saquito diana (PA2), Equilibrio una pierna (E1), Andar puntillas (E2), Saltar alfombrillas (E3). Tabla 1 escaneada.",
+
+  "DM1_mano_preferida": {
+    "19": null,
+    "18": [null,8],
+    "17": [10,10],
+    "16": [11,11],
+    "15": [12,12],
+    "14": [13,13],
+    "13": [14,14],
+    "12": [15,15],
+    "11": [16,16],
+    "10": [17,17],
+    "9": [18,18],
+    "8": [19,19],
+    "7": [20,20],
+    "6": [21,21],
+    "5": [22,22],
+    "4": [23,23],
+    "3": [24,24],
+    "2": [25,25],
+    "1": [27,null]
+  },
+
+  "DM1_mano_no_preferida": {
+    "19": null,
+    "18": null,
+    "17": [null,9],
+    "16": [11,12],
+    "15": [13,13],
+    "14": [14,14],
+    "13": [15,15],
+    "12": [16,17],
+    "11": [18,18],
+    "10": [19,19],
+    "9": [20,20],
+    "8": [21,22],
+    "7": [23,23],
+    "6": [24,25],
+    "5": [26,26],
+    "4": [27,27],
+    "3": [28,29],
+    "2": [30,30],
+    "1": [32,null]
+  },
+
+  "DM2_enhebrar_cuentas": {
+    "19": null,
+    "18": null,
+    "17": null,
+    "16": [null,18],
+    "15": [20,23],
+    "14": [24,27],
+    "13": [28,31],
+    "12": [32,34],
+    "11": [35,38],
+    "10": [39,41],
+    "9": [42,45],
+    "8": [46,48],
+    "7": [49,52],
+    "6": [53,55],
+    "5": [56,59],
+    "4": [60,62],
+    "3": [63,66],
+    "2": [67,69],
+    "1": [71,null]
+  },
+
+  "DM3_dibujar_trazado": {
+    "19": null,
+    "18": null,
+    "17": null,
+    "16": null,
+    "15": null,
+    "14": null,
+    "13": null,
+    "12": null,
+    "11": [0,0],
+    "10": null,
+    "9": null,
+    "8": null,
+    "7": null,
+    "6": null,
+    "5": [1,1],
+    "4": null,
+    "3": null,
+    "2": null,
+    "1": [3,null]
+  },
+
+  "PA1_atrapar_saquito": {
+    "19": null,
+    "18": null,
+    "17": null,
+    "16": null,
+    "15": null,
+    "14": null,
+    "13": null,
+    "12": [10,10],
+    "11": [9,9],
+    "10": null,
+    "9": [8,8],
+    "8": [7,7],
+    "7": null,
+    "6": [6,6],
+    "5": null,
+    "4": null,
+    "3": [4,4],
+    "2": [3,3],
+    "1": [0,2]
+  },
+
+  "PA2_lanzar_diana": {
+    "19": null,
+    "18": null,
+    "17": null,
+    "16": null,
+    "15": [10,10],
+    "14": [9,9],
+    "13": null,
+    "12": [8,8],
+    "11": [7,7],
+    "10": null,
+    "9": [6,6],
+    "8": [5,5],
+    "7": null,
+    "6": [4,4],
+    "5": null,
+    "4": [3,3],
+    "3": [2,2],
+    "2": null,
+    "1": [0,1]
+  },
+
+  "E1_mejor_pierna": {
+    "19": null,
+    "18": null,
+    "17": null,
+    "16": null,
+    "15": null,
+    "14": null,
+    "13": null,
+    "12": [29,30],
+    "11": [26,28],
+    "10": [23,25],
+    "9": [20,22],
+    "8": [18,19],
+    "7": [16,17],
+    "6": [13,15],
+    "5": [11,12],
+    "4": [8,10],
+    "3": [5,7],
+    "2": [3,4],
+    "1": [0,2]
+  },
+
+  "E1_otra_pierna": {
+    "19": null,
+    "18": null,
+    "17": null,
+    "16": null,
+    "15": null,
+    "14": null,
+    "13": [28,30],
+    "12": [25,27],
+    "11": [21,24],
+    "10": [18,20],
+    "9": [15,17],
+    "8": [11,14],
+    "7": [8,10],
+    "6": [5,7],
+    "5": [1,4],
+    "4": [0,0],
+    "3": null,
+    "2": null,
+    "1": null
+  },
+
+  "E2_andar_puntillas": {
+    "19": null,
+    "18": null,
+    "17": null,
+    "16": null,
+    "15": null,
+    "14": null,
+    "13": null,
+    "12": [15,15],
+    "11": [14,14],
+    "10": [12,13],
+    "9": [11,11],
+    "8": [10,10],
+    "7": [9,9],
+    "6": [8,8],
+    "5": [6,7],
+    "4": [5,5],
+    "3": [4,4],
+    "2": [2,3],
+    "1": [0,1]
+  },
+
+  "E3_saltar_alfombrillas": {
+    "19": null,
+    "18": null,
+    "17": null,
+    "16": null,
+    "15": null,
+    "14": null,
+    "13": null,
+    "12": null,
+    "11": [5,5],
+    "10": null,
+    "9": null,
+    "8": [4,4],
+    "7": null,
+    "6": [3,3],
+    "5": null,
+    "4": [2,2],
+    "3": null,
+    "2": null,
+    "1": [0,1]
+  }
+},
+
+"7_0-7_11": {
+  "_desc": "Edad 7:0 - 7:11. Insertar clavijas (DM1), Entrelazar cordel (DM2), Dibujar trazado (DM3), Atrapar con dos manos (PA1), Lanzar diana (PA2), Equilibrio sobre soporte (E1), Andar talón-punta (E2), Saltar pata coja en línea (E3). Tabla escaneada.",
+
+  "DM1_mano_preferida": {
+    "19": null,
+    "18": null,
+    "17": null,
+    "16": null,
+    "15": [null,17],
+    "14": [19,20],
+    "13": [21,22],
+    "12": [23,24],
+    "11": [25,26],
+    "10": [27,28],
+    "9": [29,30],
+    "8": [31,32],
+    "7": [33,34],
+    "6": [35,35],
+    "5": [36,37],
+    "4": [38,38],
+    "3": [39,40],
+    "2": [41,43],
+    "1": [45,null]
+  },
+
+  "DM1_mano_no_preferida": {
+    "19": null,
+    "18": null,
+    "17": null,
+    "16": [null,19],
+    "15": [21,23],
+    "14": [24,25],
+    "13": [26,27],
+    "12": [28,29],
+    "11": [30,31],
+    "10": [32,33],
+    "9": [34,35],
+    "8": [36,37],
+    "7": [38,38],
+    "6": [39,40],
+    "5": [41,42],
+    "4": [43,44],
+    "3": [45,46],
+    "2": [47,48],
+    "1": [50,null]
+  },
+
+  "DM2_entretejer_cordel": {
+    "19": null,
+    "18": null,
+    "17": null,
+    "16": null,
+    "15": null,
+    "14": [null,19],
+    "13": [21,23],
+    "12": [24,25],
+    "11": [26,27],
+    "10": [28,30],
+    "9": [31,32],
+    "8": [33,34],
+    "7": [35,37],
+    "6": [38,39],
+    "5": [40,41],
+    "4": [42,44],
+    "3": [45,46],
+    "2": [47,48],
+    "1": [50,null]
+  },
+
+  "DM3_dibujar_trazado": {
+    "19": null,
+    "18": null,
+    "17": null,
+    "16": null,
+    "15": null,
+    "14": null,
+    "13": null,
+    "12": [0,0],
+    "11": null,
+    "10": [1,1],
+    "9": [2,2],
+    "8": null,
+    "7": [3,3],
+    "6": null,
+    "5": [4,4],
+    "4": [5,5],
+    "3": null,
+    "2": [6,6],
+    "1": [8,null]
+  },
+
+  "PA1_atrapar_dos_manos": {
+    "19": null,
+    "18": null,
+    "17": null,
+    "16": null,
+    "15": null,
+    "14": [10,10],
+    "13": [9,9],
+    "12": null,
+    "11": [8,8],
+    "10": [7,7],
+    "9": [6,6],
+    "8": [5,5],
+    "7": null,
+    "6": [4,4],
+    "5": [3,3],
+    "4": [2,2],
+    "3": null,
+    "2": [1,1],
+    "1": [0,0]
+  },
+
+  "PA2_lanzar_diana": {
+    "19": null,
+    "18": null,
+    "17": null,
+    "16": null,
+    "15": [10,10],
+    "14": [9,9],
+    "13": null,
+    "12": [8,8],
+    "11": [7,7],
+    "10": [6,6],
+    "9": [5,5],
+    "8": null,
+    "7": [4,4],
+    "6": [3,3],
+    "5": [2,2],
+    "4": [1,1],
+    "3": null,
+    "2": null,
+    "1": [0,0]
+  },
+
+  "E1_mejor_pierna": {
+    "19": null,
+    "18": null,
+    "17": null,
+    "16": null,
+    "15": [29,30],
+    "14": [25,28],
+    "13": [23,24],
+    "12": [20,22],
+    "11": [17,19],
+    "10": [14,16],
+    "9": [12,13],
+    "8": [9,11],
+    "7": [6,8],
+    "6": [3,5],
+    "5": [0,2],
+    "4": null,
+    "3": null,
+    "2": null,
+    "1": null
+  },
+
+  "E1_otra_pierna": {
+    "19": null,
+    "18": [29,30],
+    "17": [26,28],
+    "16": [24,25],
+    "15": [21,23],
+    "14": [19,20],
+    "13": [16,18],
+    "12": [14,15],
+    "11": [11,13],
+    "10": [9,10],
+    "9": [6,8],
+    "8": [4,5],
+    "7": [0,3],
+    "6": null,
+    "5": null,
+    "4": null,
+    "3": null,
+    "2": null,
+    "1": null
+  },
+
+  "E2_talon_punta": {
+    "19": null,
+    "18": null,
+    "17": null,
+    "16": null,
+    "15": null,
+    "14": null,
+    "13": null,
+    "12": [15,15],
+    "11": null,
+    "10": [13,14],
+    "9": [12,12],
+    "8": [11,11],
+    "7": [10,10],
+    "6": [9,9],
+    "5": [8,8],
+    "4": [7,7],
+    "3": [6,6],
+    "2": [5,5],
+    "1": [0,4]
+  },
+
+  "E3_pata_coja_mejor": {
+    "19": null,
+    "18": null,
+    "17": null,
+    "16": null,
+    "15": null,
+    "14": null,
+    "13": null,
+    "12": null,
+    "11": [5,5],
+    "10": null,
+    "9": null,
+    "8": null,
+    "7": [3,3],
+    "6": null,
+    "5": [2,2],
+    "4": null,
+    "3": [1,1],
+    "2": null,
+    "1": [0,0]
+  },
+
+  "E3_pata_coja_otra": {
+    "19": null,
+    "18": null,
+    "17": null,
+    "16": null,
+    "15": null,
+    "14": null,
+    "13": null,
+    "12": [5,5],
+    "11": null,
+    "10": [4,4],
+    "9": null,
+    "8": null,
+    "7": [3,3],
+    "6": null,
+    "5": [2,2],
+    "4": null,
+    "3": [1,1],
+    "2": null,
+    "1": [0,0]
+  }
+},
+
+"8_0-8_11": {
+  "_desc": "Edad 8:0 - 8:11. Insertar clavijas (DM1), Entrelazar cordel (DM2), Dibujar trazado (DM3), Atrapar con dos manos (PA1), Lanzar diana (PA2), Equilibrio sobre soporte (E1), Andar talón-punta (E2), Saltar pata coja en línea (E3). Tabla escaneada.",
+
+  "DM1_mano_preferida": {
+    "19": null,
+    "18": null,
+    "17": null,
+    "16": [null,17],
+    "15": [19,19],
+    "14": [20,21],
+    "13": [22,22],
+    "12": [23,24],
+    "11": [25,25],
+    "10": [26,27],
+    "9": [28,28],
+    "8": [29,30],
+    "7": [31,32],
+    "6": [33,33],
+    "5": [34,35],
+    "4": [36,36],
+    "3": [37,38],
+    "2": [39,39],
+    "1": [41,null]
+  },
+
+  "DM1_mano_no_preferida": {
+    "19": null,
+    "18": null,
+    "17": null,
+    "16": [null,18],
+    "15": [20,21],
+    "14": [22,23],
+    "13": [24,25],
+    "12": [26,27],
+    "11": [28,29],
+    "10": [30,31],
+    "9": [32,33],
+    "8": [34,35],
+    "7": [36,37],
+    "6": [38,39],
+    "5": [40,41],
+    "4": [42,43],
+    "3": [44,45],
+    "2": [46,47],
+    "1": [49,null]
+  },
+
+  "DM2_entretejer_cordel": {
+    "19": null,
+    "18": null,
+    "17": null,
+    "16": null,
+    "15": [null,16],
+    "14": [18,19],
+    "13": [20,21],
+    "12": [22,23],
+    "11": [24,25],
+    "10": [26,27],
+    "9": [28,29],
+    "8": [30,32],
+    "7": [33,34],
+    "6": [35,36],
+    "5": [37,38],
+    "4": [39,40],
+    "3": [41,42],
+    "2": [43,45],
+    "1": [47,null]
+  },
+
+  "DM3_dibujar_trazado": {
+    "19": null,
+    "18": null,
+    "17": null,
+    "16": null,
+    "15": null,
+    "14": null,
+    "13": null,
+    "12": [0,0],
+    "11": null,
+    "10": [1,1],
+    "9": [2,2],
+    "8": [3,3],
+    "7": null,
+    "6": [4,4],
+    "5": [5,5],
+    "4": [6,6],
+    "3": null,
+    "2": [7,7],
+    "1": [9,null]
+  },
+
+  "PA1_atrapar_dos_manos": {
+    "19": null,
+    "18": null,
+    "17": null,
+    "16": null,
+    "15": [10,10],
+    "14": null,
+    "13": [9,9],
+    "12": null,
+    "11": [8,8],
+    "10": [7,7],
+    "9": null,
+    "8": [6,6],
+    "7": null,
+    "6": [5,5],
+    "5": [4,4],
+    "4": null,
+    "3": [3,3],
+    "2": [2,2],
+    "1": [0,1]
+  },
+
+  "PA2_lanzar_diana": {
+    "19": null,
+    "18": null,
+    "17": null,
+    "16": [10,10],
+    "15": null,
+    "14": [9,9],
+    "13": [8,8],
+    "12": null,
+    "11": [7,7],
+    "10": [6,6],
+    "9": null,
+    "8": [5,5],
+    "7": [4,4],
+    "6": null,
+    "5": [3,3],
+    "4": [2,2],
+    "3": null,
+    "2": [1,1],
+    "1": [0,0]
+  },
+
+  "E1_mejor_pierna": {
+    "19": null,
+    "18": null,
+    "17": null,
+    "16": null,
+    "15": null,
+    "14": null,
+    "13": null,
+    "12": [28,30],
+    "11": [25,27],
+    "10": [22,24],
+    "9": [19,21],
+    "8": [16,18],
+    "7": [13,15],
+    "6": [10,12],
+    "5": [7,9],
+    "4": [4,6],
+    "3": [2,3],
+    "2": [0,1],
+    "1": null
+  },
+
+  "E1_otra_pierna": {
+    "19": null,
+    "18": null,
+    "17": null,
+    "16": [28,30],
+    "15": [25,27],
+    "14": [22,24],
+    "13": [20,21],
+    "12": [17,19],
+    "11": [14,16],
+    "10": [11,13],
+    "9": [9,10],
+    "8": [6,8],
+    "7": [3,5],
+    "6": [0,2],
+    "5": null,
+    "4": null,
+    "3": null,
+    "2": null,
+    "1": null
+  },
+
+  "E2_talon_punta": {
+    "19": null,
+    "18": null,
+    "17": null,
+    "16": null,
+    "15": null,
+    "14": null,
+    "13": null,
+    "12": null,
+    "11": [15,15],
+    "10": [14,14],
+    "9": [13,13],
+    "8": [12,12],
+    "7": [11,11],
+    "6": [10,10],
+    "5": [9,9],
+    "4": [8,8],
+    "3": [7,7],
+    "2": [5,6],
+    "1": [0,4]
+  },
+
+  "E3_pata_coja_mejor": {
+    "19": null,
+    "18": null,
+    "17": null,
+    "16": null,
+    "15": null,
+    "14": null,
+    "13": null,
+    "12": null,
+    "11": [5,5],
+    "10": null,
+    "9": [4,4],
+    "8": null,
+    "7": [3,3],
+    "6": null,
+    "5": [2,2],
+    "4": null,
+    "3": [1,1],
+    "2": null,
+    "1": [0,0]
+  },
+
+  "E3_pata_coja_otra": {
+    "19": null,
+    "18": null,
+    "17": null,
+    "16": null,
+    "15": null,
+    "14": null,
+    "13": null,
+    "12": [5,5],
+    "11": null,
+    "10": null,
+    "9": null,
+    "8": null,
+    "7": [3,3],
+    "6": null,
+    "5": [2,2],
+    "4": null,
+    "3": null,
+    "2": [1,1],
+    "1": [0,0]
+  } },
+
+  "9_0-9_11": {
+    "_desc": "Edad 9:0 - 9:11. Insertar clavijas (DM1), Entrelazar cordel (DM2), Dibujar trazado (DM3), Atrapar con dos manos (PA1), Lanzar diana (PA2), Equilibrio sobre soporte (E1), Andar talón-punta (E2), Saltar pata coja en línea (E3). Tabla escaneada.",
+  
+    "DM1_mano_preferida": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": [null,15],
+      "15": [17,18],
+      "14": [19,19],
+      "13": [20,21],
+      "12": [22,23],
+      "11": [24,25],
+      "10": [26,26],
+      "9": [27,28],
+      "8": [29,29],
+      "7": [30,31],
+      "6": [32,32],
+      "5": [33,34],
+      "4": [35,36],
+      "3": [37,39],
+      "2": [41,null],
+      "1": null
+    },
+  
+    "DM1_mano_no_preferida": {
+      "19": null,
+      "18": null,
+      "17": [null,17],
+      "16": [19,20],
+      "15": [21,21],
+      "14": [22,23],
+      "13": [24,25],
+      "12": [26,27],
+      "11": [28,28],
+      "10": [29,30],
+      "9": [31,32],
+      "8": [33,34],
+      "7": [35,35],
+      "6": [36,37],
+      "5": [38,39],
+      "4": [40,41],
+      "3": [43,null],
+      "2": null,
+      "1": null
+    },
+  
+    "DM2_entretejer_cordel": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": [null,13],
+      "14": [15,16],
+      "13": [17,18],
+      "12": [19,20],
+      "11": [21,21],
+      "10": [22,23],
+      "9": [24,25],
+      "8": [26,27],
+      "7": [28,28],
+      "6": [29,30],
+      "5": [31,32],
+      "4": [33,34],
+      "3": [35,36],
+      "2": [37,37],
+      "1": [39,null]
+    },
+  
+    "DM3_dibujar_trazado": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": null,
+      "12": null,
+      "11": [0,0],
+      "10": null,
+      "9": null,
+      "8": null,
+      "7": [1,1],
+      "6": null,
+      "5": null,
+      "4": [2,2],
+      "3": null,
+      "2": null,
+      "1": [4,null]
+    },
+  
+    "PA1_atrapar_dos_manos": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": [10,10],
+      "12": [9,9],
+      "11": null,
+      "10": [8,8],
+      "9": [7,7],
+      "8": [6,6],
+      "7": [5,5],
+      "6": [4,4],
+      "5": null,
+      "4": [3,3],
+      "3": [2,2],
+      "2": [1,1],
+      "1": [0,0]
+    },
+  
+    "PA2_lanzar_diana": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": [10,10],
+      "14": null,
+      "13": [9,9],
+      "12": [8,8],
+      "11": null,
+      "10": [7,7],
+      "9": [6,6],
+      "8": null,
+      "7": [5,5],
+      "6": null,
+      "5": [4,4],
+      "4": [3,3],
+      "3": null,
+      "2": [2,2],
+      "1": [0,1]
+    },
+  
+    "E1_mejor_pierna": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": [30,30],
+      "12": [27,29],
+      "11": [24,26],
+      "10": [21,23],
+      "9": [19,20],
+      "8": [16,18],
+      "7": [13,15],
+      "6": [10,12],
+      "5": [7,9],
+      "4": [4,6],
+      "3": [1,3],
+      "2": [0,0],
+      "1": null
+    },
+  
+    "E1_otra_pierna": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": [30,30],
+      "13": [27,29],
+      "12": [22,26],
+      "11": [18,21],
+      "10": [15,17],
+      "9": [12,14],
+      "8": [8,11],
+      "7": [5,7],
+      "6": [1,4],
+      "5": [0,0],
+      "4": null,
+      "3": null,
+      "2": null,
+      "1": null
+    },
+  
+    "E2_talon_punta": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": null,
+      "12": null,
+      "11": [15,15],
+      "10": [14,14],
+      "9": [12,13],
+      "8": [11,11],
+      "7": [10,10],
+      "6": [9,9],
+      "5": [8,8],
+      "4": [7,7],
+      "3": [6,6],
+      "2": [4,5],
+      "1": [0,3]
+    },
+  
+    "E3_pata_coja_mejor": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": null,
+      "12": null,
+      "11": [5,5],
+      "10": [4,4],
+      "9": null,
+      "8": null,
+      "7": null,
+      "6": [3,3],
+      "5": [2,2],
+      "4": [2,2],
+      "3": null,
+      "2": [1,1],
+      "1": [0,0]
+    },
+  
+    "E3_pata_coja_otra": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": null,
+      "12": [5,5],
+      "11": null,
+      "10": null,
+      "9": null,
+      "8": null,
+      "7": [3,3],
+      "6": null,
+      "5": null,
+      "4": null,
+      "3": null,
+      "2": [1,1],
+      "1": [0,0]
+    }
+  },
+  "10_0-10_11": {
+    "_desc": "Edad 10:0 - 10:11. Insertar clavijas (DM1), Entrelazar cordel (DM2), Dibujar trazado (DM3), Atrapar con dos manos (PA1), Lanzar saquito a una diana (PA2), Equilibrio sobre un soporte (E1), Andar hacia delante talón-punta (E2), Saltar pata coja en línea (E3). Tabla escaneada.",
+  
+    "DM1_mano_preferida": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": [null,15],
+      "15": [17,17],
+      "14": [18,18],
+      "13": [19,20],
+      "12": [21,21],
+      "11": [22,22],
+      "10": [23,23],
+      "9": [24,24],
+      "8": [25,25],
+      "7": [26,26],
+      "6": [27,27],
+      "5": [28,28],
+      "4": [29,30],
+      "3": [32,null],
+      "2": null,
+      "1": null
+    },
+  
+    "DM1_mano_no_preferida": {
+      "19": null,
+      "18": null,
+      "17": [null,16],
+      "16": [18,19],
+      "15": [20,20],
+      "14": [21,22],
+      "13": [23,23],
+      "12": [24,24],
+      "11": [25,26],
+      "10": [27,27],
+      "9": [28,29],
+      "8": [30,30],
+      "7": [31,31],
+      "6": [32,33],
+      "5": [34,34],
+      "4": [35,36],
+      "3": [37,37],
+      "2": [39,null],
+      "1": null
+    },
+  
+    "DM2_entretejer_cordel": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": [null,12],
+      "14": [14,15],
+      "13": [16,17],
+      "12": [18,19],
+      "11": [20,21],
+      "10": [22,23],
+      "9": [24,24],
+      "8": [25,26],
+      "7": [27,28],
+      "6": [29,30],
+      "5": [31,33],
+      "4": [34,34],
+      "3": [35,36],
+      "2": [37,38],
+      "1": [40,null]
+    },
+  
+    "DM3_dibujar_trazado": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": null,
+      "12": null,
+      "11": [0,0],
+      "10": null,
+      "9": [1,1],
+      "8": null,
+      "7": null,
+      "6": [2,2],
+      "5": null,
+      "4": null,
+      "3": [3,3],
+      "2": null,
+      "1": [5,null]
+    },
+  
+    "PA1_atrapar_dos_manos": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": [10,10],
+      "12": null,
+      "11": [9,9],
+      "10": [8,8],
+      "9": null,
+      "8": [7,7],
+      "7": [6,6],
+      "6": null,
+      "5": [5,5],
+      "4": [4,4],
+      "3": [3,3],
+      "2": null,
+      "1": [0,2]
+    },
+  
+    "PA2_lanzar_diana": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": [10,10],
+      "13": null,
+      "12": [9,9],
+      "11": null,
+      "10": [8,8],
+      "9": null,
+      "8": [7,7],
+      "7": null,
+      "6": [6,6],
+      "5": [5,5],
+      "4": null,
+      "3": [4,4],
+      "2": null,
+      "1": [0,3]
+    },
+  
+    "E1_mejor_pierna": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": null,
+      "12": [30,30],
+      "11": [27,29],
+      "10": [24,26],
+      "9": [22,23],
+      "8": [19,21],
+      "7": [17,18],
+      "6": [14,16],
+      "5": [12,13],
+      "4": [9,11],
+      "3": [6,8],
+      "2": [null,4],
+      "1": null
+    },
+  
+    "E1_otra_pierna": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": [29,30],
+      "13": null,
+      "12": [23,25],
+      "11": [19,22],
+      "10": [16,18],
+      "9": [12,15],
+      "8": [9,11],
+      "7": [5,8],
+      "6": [2,4],
+      "5": [0,1],
+      "4": null,
+      "3": null,
+      "2": null,
+      "1": null
+    },
+  
+    "E2_talon_punta": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": null,
+      "12": null,
+      "11": [15,15],
+      "10": [14,14],
+      "9": [13,13],
+      "8": null,
+      "7": [12,12],
+      "6": [11,11],
+      "5": [10,10],
+      "4": [9,9],
+      "3": [8,8],
+      "2": [7,7],
+      "1": [0,6]
+    },
+  
+    "E3_pata_coja_mejor": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": null,
+      "12": null,
+      "11": [5,5],
+      "10": null,
+      "9": null,
+      "8": [4,4],
+      "7": null,
+      "6": [3,3],
+      "5": null,
+      "4": [2,2],
+      "3": null,
+      "2": [1,1],
+      "1": [0,0]
+    },
+  
+    "E3_pata_coja_otra": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": null,
+      "12": [5,5],
+      "11": null,
+      "10": [4,4],
+      "9": null,
+      "8": null,
+      "7": [3,3],
+      "6": null,
+      "5": [2,2],
+      "4": null,
+      "3": null,
+      "2": [1,1],
+      "1": [0,0]
+    }
+  },
+  "12_0-12_11": {
+    "_desc": "Edad 12:0 - 12:11. Voltear clavijas (DM1), Montar triángulo (DM2), Dibujar trazado (DM3), Atrapar pelota mejor/otra mano (PA1/PA2), Lanzar a una diana (PA3), Equilibrio sobre dos soportes (E1), Andar hacia atrás talón-punta (E2), Saltar pata coja en zigzag (E3). Tabla escaneada.",
+  
+    "DM1_mano_preferida": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": [null,12],
+      "14": [14,14],
+      "13": [15,15],
+      "12": [16,17],
+      "11": [18,18],
+      "10": [19,19],
+      "9": [20,20],
+      "8": [21,21],
+      "7": [22,22],
+      "6": [23,23],
+      "5": [24,25],
+      "4": [26,26],
+      "3": [27,27],
+      "2": [28,28],
+      "1": [30,null]
+    },
+  
+    "DM1_mano_no_preferida": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": [null,13],
+      "15": [15,15],
+      "14": [16,17],
+      "13": [18,18],
+      "12": [19,20],
+      "11": [21,22],
+      "10": [23,23],
+      "9": [24,25],
+      "8": [26,26],
+      "7": [27,28],
+      "6": [29,29],
+      "5": [30,31],
+      "4": [32,32],
+      "3": [33,34],
+      "2": [35,36],
+      "1": [38,null]
+    },
+  
+    "DM2_montar_triangulo": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": [null,23],
+      "13": [25,29],
+      "12": [30,34],
+      "11": [35,40],
+      "10": [41,43],
+      "9": [44,46],
+      "8": [47,48],
+      "7": [49,55],
+      "6": [56,61],
+      "5": [62,67],
+      "4": [68,74],
+      "3": [75,80],
+      "2": [81,85],
+      "1": [87,null]
+    },
+  
+    "DM3_dibujar_trazado": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": null,
+      "12": [0,0],
+      "11": null,
+      "10": [1,1],
+      "9": [2,2],
+      "8": [3,3],
+      "7": null,
+      "6": [4,4],
+      "5": [5,5],
+      "4": [6,6],
+      "3": null,
+      "2": [7,7],
+      "1": [9,null]
+    },
+  
+    "PA1_atrapar_mejor_mano": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": [10,10],
+      "12": null,
+      "11": [9,9],
+      "10": [8,8],
+      "9": null,
+      "8": null,
+      "7": [7,7],
+      "6": [6,6],
+      "5": [5,5],
+      "4": [4,4],
+      "3": [3,3],
+      "2": null,
+      "1": [0,2]
+    },
+  
+    "PA2_atrapar_otra_mano": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": [10,10],
+      "13": [9,9],
+      "12": [8,8],
+      "11": null,
+      "10": [7,7],
+      "9": [6,6],
+      "8": [5,5],
+      "7": [4,4],
+      "6": [3,3],
+      "5": [2,2],
+      "4": [1,1],
+      "3": [0,0],
+      "2": null,
+      "1": null
+    },
+  
+    "PA3_lanzar_diana": {
+      "19": null,
+      "18": null,
+      "17": [10,10],
+      "16": null,
+      "15": [9,9],
+      "14": [8,8],
+      "13": null,
+      "12": [7,7],
+      "11": [6,6],
+      "10": null,
+      "9": [5,5],
+      "8": [4,4],
+      "7": null,
+      "6": [3,3],
+      "5": [2,2],
+      "4": null,
+      "3": [1,1],
+      "2": [0,0],
+      "1": null
+    },
+  
+    "E1_dos_soportes": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": null,
+      "12": [29,30],
+      "11": [26,28],
+      "10": [23,25],
+      "9": [19,22],
+      "8": [16,18],
+      "7": [13,15],
+      "6": [9,12],
+      "5": [6,8],
+      "4": [3,5],
+      "3": [0,2],
+      "2": null,
+      "1": null
+    },
+  
+    "E2_talon_punta_atras": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": null,
+      "12": [15,15],
+      "11": [14,14],
+      "10": [13,13],
+      "9": [12,12],
+      "8": [11,11],
+      "7": [10,10],
+      "6": [9,9],
+      "5": [8,8],
+      "4": [7,7],
+      "3": [6,6],
+      "2": [5,5],
+      "1": [0,4]
+    },
+  
+    "E3_zigzag_mejor": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": null,
+      "12": null,
+      "11": [5,5],
+      "10": null,
+      "9": null,
+      "8": null,
+      "7": null,
+      "6": null,
+      "5": null,
+      "4": null,
+      "3": null,
+      "2": null,
+      "1": [0,4]
+    },
+  
+    "E3_zigzag_otra": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": null,
+      "12": null,
+      "11": [5,5],
+      "10": null,
+      "9": null,
+      "8": [4,4],
+      "7": null,
+      "6": [3,3],
+      "5": null,
+      "4": [2,2],
+      "3": null,
+      "2": [1,1],
+      "1": [0,0]
+    }
+  },
+  "13_0-13_11": {
+    "DM1_mano_preferida": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": [null,12],
+      "15": [14,14],
+      "14": [15,15],
+      "13": [16,16],
+      "12": [17,17],
+      "11": [18,18],
+      "10": [19,19],
+      "9": [20,20],
+      "8": [21,22],
+      "7": [23,23],
+      "6": [24,24],
+      "5": [25,25],
+      "4": [26,26],
+      "3": [27,27],
+      "2": [28,28],
+      "1": [30,null]
+    },
+  
+    "DM1_mano_no_preferida": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": [null,15],
+      "14": [17,17],
+      "13": [18,19],
+      "12": [20,20],
+      "11": [21,22],
+      "10": [23,24],
+      "9": [25,25],
+      "8": [26,27],
+      "7": [28,28],
+      "6": [29,30],
+      "5": [31,32],
+      "4": [33,34],
+      "3": [35,35],
+      "2": [36,37],
+      "1": [39,null]
+    },
+  
+    "DM2_montar_triangulo": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": [null,16],
+      "14": [18,22],
+      "13": [23,27],
+      "12": [28,32],
+      "11": [33,37],
+      "10": [38,42],
+      "9": [43,47],
+      "8": [48,52],
+      "7": [53,57],
+      "6": [58,62],
+      "5": [63,68],
+      "4": [69,73],
+      "3": [74,78],
+      "2": [79,83],
+      "1": [85,null]
+    },
+  
+    "DM3_dibujar_trazado": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": [0,0],
+      "12": null,
+      "11": null,
+      "10": null,
+      "9": [1,1],
+      "8": null,
+      "7": null,
+      "6": null,
+      "5": [2,2],
+      "4": null,
+      "3": null,
+      "2": [3,3],
+      "1": [5,null]
+    },
+  
+    "PA1_atrapar_mejor_mano": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": [10,10],
+      "12": null,
+      "11": [9,9],
+      "10": null,
+      "9": [8,8],
+      "8": null,
+      "7": [7,7],
+      "6": [6,6],
+      "5": null,
+      "4": [5,5],
+      "3": [4,4],
+      "2": [0,3],
+      "1": null
+    },
+  
+    "PA2_atrapar_otra_mano": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": [10,10],
+      "13": [9,9],
+      "12": null,
+      "11": [8,8],
+      "10": [7,7],
+      "9": null,
+      "8": [6,6],
+      "7": [5,5],
+      "6": null,
+      "5": [4,4],
+      "4": [3,3],
+      "3": null,
+      "2": [2,2],
+      "1": [0,1]
+    },
+  
+    "PA3_lanzar_diana": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": [10,10],
+      "14": [9,9],
+      "13": [8,8],
+      "12": null,
+      "11": [7,7],
+      "10": [6,6],
+      "9": [5,5],
+      "8": null,
+      "7": [4,4],
+      "6": [3,3],
+      "5": [2,2],
+      "4": null,
+      "3": [1,1],
+      "2": [0,0],
+      "1": null
+    },
+  
+    "E1_dos_soportes": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": null,
+      "12": [30,30],
+      "11": [27,29],
+      "10": [25,26],
+      "9": [23,24],
+      "8": [20,22],
+      "7": [17,19],
+      "6": [15,16],
+      "5": [12,14],
+      "4": [10,11],
+      "3": [7,9],
+      "2": [5,6],
+      "1": [0,4]
+    },
+  
+    "E2_talon_punta_atras": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": null,
+      "12": [15,15],
+      "11": [14,14],
+      "10": [13,13],
+      "9": null,
+      "8": [12,12],
+      "7": [11,11],
+      "6": [10,10],
+      "5": [9,9],
+      "4": [8,8],
+      "3": [7,7],
+      "2": [6,6],
+      "1": [0,5]
+    },
+  
+    "E3_zigzag_mejor": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": null,
+      "12": null,
+      "11": [5,5],
+      "10": null,
+      "9": null,
+      "8": null,
+      "7": null,
+      "6": null,
+      "5": null,
+      "4": null,
+      "3": null,
+      "2": null,
+      "1": [0,5]
+    },
+  
+    "E3_zigzag_otra": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": null,
+      "12": null,
+      "11": [5,5],
+      "10": null,
+      "9": null,
+      "8": [4,4],
+      "7": null,
+      "6": [3,3],
+      "5": null,
+      "4": [2,2],
+      "3": null,
+      "2": null,
+      "1": [0,1]
+    }
+  },
+  "14_0-14_11": {
+    "DM1_mano_preferida": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": [null,12],
+      "15": [14,14],
+      "14": [15,15],
+      "13": null,
+      "12": [16,16],
+      "11": [17,17],
+      "10": [18,18],
+      "9": null,
+      "8": [19,19],
+      "7": [20,20],
+      "6": [21,21],
+      "5": null,
+      "4": [22,22],
+      "3": [23,23],
+      "2": [24,24],
+      "1": [26,null]
+    },
+  
+    "DM1_mano_no_preferida": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": [null,13],
+      "15": [15,15],
+      "14": [16,16],
+      "13": [17,17],
+      "12": [18,18],
+      "11": [19,19],
+      "10": [20,20],
+      "9": [21,22],
+      "8": [23,23],
+      "7": [24,24],
+      "6": [25,25],
+      "5": [26,27],
+      "4": [28,28],
+      "3": null,
+      "2": null,
+      "1": [30,null]
+    },
+  
+    "DM2_montar_triangulo": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": [null,17],
+      "13": [19,23],
+      "12": [24,28],
+      "11": [29,34],
+      "10": [35,39],
+      "9": [40,44],
+      "8": [45,49],
+      "7": [50,54],
+      "6": [55,59],
+      "5": [60,64],
+      "4": [65,69],
+      "3": [70,75],
+      "2": [76,79],
+      "1": [81,null]
+    },
+  
+    "DM3_dibujar_trazado": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": null,
+      "12": [0,0],
+      "11": null,
+      "10": null,
+      "9": null,
+      "8": null,
+      "7": [1,1],
+      "6": null,
+      "5": null,
+      "4": null,
+      "3": null,
+      "2": [2,2],
+      "1": [4,null]
+    },
+  
+    "PA1_atrapar_mejor_mano": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": null,
+      "12": [10,10],
+      "11": null,
+      "10": [9,9],
+      "9": null,
+      "8": [8,8],
+      "7": [7,7],
+      "6": null,
+      "5": [6,6],
+      "4": null,
+      "3": [5,5],
+      "2": [4,4],
+      "1": [0,3]
+    },
+  
+    "PA2_atrapar_otra_mano": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": [10,10],
+      "12": [9,9],
+      "11": null,
+      "10": [8,8],
+      "9": null,
+      "8": null,
+      "7": [6,6],
+      "6": [5,5],
+      "5": null,
+      "4": [4,4],
+      "3": [3,3],
+      "2": [2,2],
+      "1": [0,1]
+    },
+  
+    "PA3_lanzar_diana": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": [10,10],
+      "15": null,
+      "14": [9,9],
+      "13": [8,8],
+      "12": null,
+      "11": [7,7],
+      "10": [6,6],
+      "9": null,
+      "8": [5,5],
+      "7": [4,4],
+      "6": null,
+      "5": [3,3],
+      "4": [2,2],
+      "3": null,
+      "2": [1,1],
+      "1": [0,0]
+    },
+  
+    "E1_dos_soportes": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": null,
+      "12": [30,30],
+      "11": [28,29],
+      "10": [25,27],
+      "9": [23,24],
+      "8": [20,22],
+      "7": [18,19],
+      "6": [15,17],
+      "5": [13,14],
+      "4": [10,12],
+      "3": [7,9],
+      "2": [5,6],
+      "1": [0,4]
+    },
+  
+    "E2_talon_punta_atras": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": null,
+      "12": [15,15],
+      "11": null,
+      "10": [14,14],
+      "9": [13,13],
+      "8": [12,12],
+      "7": [11,11],
+      "6": [10,10],
+      "5": [9,9],
+      "4": [8,8],
+      "3": [7,7],
+      "2": [6,6],
+      "1": [0,5]
+    },
+  
+    "E3_zigzag_mejor": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": null,
+      "12": null,
+      "11": [5,5],
+      "10": null,
+      "9": null,
+      "8": [4,4],
+      "7": null,
+      "6": null,
+      "5": [2,2],
+      "4": null,
+      "3": null,
+      "2": null,
+      "1": [0,4]
+    },
+  
+    "E3_zigzag_otra": {
+      "19": null,
+      "18": null,
+      "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": null,
+      "12": null,
+      "11": [5,5],
+      "10": null,
+      "9": null,
+      "8": null,
+      "7": [3,3],
+      "6": null,
+      "5": null,
+      "4": null,
+      "3": [1,1],
+      "2": null,
+      "1": [0,0]
+    }
+  },
+  "15_0-15_11": {
+    "DM1_mano_preferida": {
+      "19": null, "18": null, "17": null, "16": null,
+      "15": [null,12],
+      "14": [14,14],
+      "13": [15,15],
+      "12": [16,16],
+      "11": [17,17],
+      "10": [18,18],
+      "9": null,
+      "8": [19,19],
+      "7": [20,20],
+      "6": [21,21],
+      "5": [22,22],
+      "4": [23,23],
+      "3": [24,24],
+      "2": [25,25],
+      "1": [27,null]
+    },
+  
+    "DM1_mano_no_preferida": {
+      "19": null, "18": null, "17": null,
+      "16": [null,10],
+      "15": [12,13],
+      "14": [14,15],
+      "13": [16,16],
+      "12": [17,18],
+      "11": [19,20],
+      "10": [21,21],
+      "9": [22,23],
+      "8": [24,24],
+      "7": [25,26],
+      "6": [27,28],
+      "5": [29,30],
+      "4": [31,31],
+      "3": [32,33],
+      "2": [34,35],
+      "1": [37,null]
+    },
+  
+    "DM2_montar_triangulo": {
+      "19": null, "18": null, "17": null, "16": null,
+      "15": [null,16],
+      "14": [18,21],
+      "13": [22,25],
+      "12": [26,29],
+      "11": [30,33],
+      "10": [34,37],
+      "9": [38,42],
+      "8": [43,46],
+      "7": [47,50],
+      "6": [51,54],
+      "5": [55,58],
+      "4": [59,62],
+      "3": [63,66],
+      "2": [67,71],
+      "1": [73,null]
+    },
+  
+    "DM3_dibujar_trazado": {
+      "19": null, "18": null, "17": null, "16": null, "15": null, "14": null, "13": null,
+      "12": [0,0],
+      "11": null, "10": null, "9": null, "8": null,
+      "7": [1,1],
+      "6": null, "5": null, "4": null,
+      "3": [2,2],
+      "2": null,
+      "1": [4,null]
+    },
+  
+    "PA1_atrapar_mejor_mano": {
+      "19": null, "18": null, "17": null, "16": null, "15": null, "14": null,
+      "13": [10,10],
+      "12": null,
+      "11": null,
+      "10": [9,9],
+      "9": null,
+      "8": [8,8],
+      "7": null,
+      "6": null,
+      "5": [7,7],
+      "4": null,
+      "3": [6,6],
+      "2": null,
+      "1": [0,5]
+    },
+  
+    "PA2_atrapar_otra_mano": {
+      "19": null, "18": null, "17": null, "16": null, "15": null,
+      "14": [10,10],
+      "13": null,
+      "12": [9,9],
+      "11": null,
+      "10": [8,8],
+      "9": [7,7],
+      "8": null,
+      "7": [6,6],
+      "6": [5,5],
+      "5": [4,4],
+      "4": null,
+      "3": [3,3],
+      "2": [2,2],
+      "1": [0,1]
+    },
+  
+    "PA3_lanzar_diana": {
+      "19": null, "18": null, "17": null, "16": null,
+      "15": [10,10],
+      "14": [9,9],
+      "13": [8,8],
+      "12": null,
+      "11": [7,7],
+      "10": [6,6],
+      "9": [5,5],
+      "8": [4,4],
+      "7": null,
+      "6": [3,3],
+      "5": [2,2],
+      "4": [1,1],
+      "3": [0,0],
+      "2": null,
+      "1": null
+    },
+  
+    "E1_dos_soportes": {
+      "19": null, "18": null, "17": null, "16": null, "15": null, "14": null, "13": null,
+      "12": [29,30],
+      "11": [27,28],
+      "10": [24,26],
+      "9": [22,23],
+      "8": [19,21],
+      "7": [16,18],
+      "6": [14,15],
+      "5": [11,13],
+      "4": [9,10],
+      "3": [6,8],
+      "2": [4,5],
+      "1": [0,3]
+    },
+  
+    "E2_talon_punta_atras": {
+      "19": null, "18": null, "17": null, "16": null, "15": null, "14": null, "13": null,
+      "12": [15,15],
+      "11": null,
+      "10": [14,14],
+      "9": [13,13],
+      "8": [12,12],
+      "7": [11,11],
+      "6": [9,10],
+      "5": [8,8],
+      "4": [7,7],
+      "3": [6,6],
+      "2": [5,5],
+      "1": [0,4]
+    },
+  
+    "E3_zigzag_mejor": {
+      "19": null, "18": null, "17": null, "16": null, "15": null, "14": null, "13": null, "12": null,
+      "11": [5,5],
+      "10": null, "9": null, "8": null, "7": null, "6": null, "5": null, "4": null, "3": null, "2": null,
+      "1": [0,4]
+    },
+  
+    "E3_zigzag_otra": {
+      "19": null, "18": null, "17": null, "16": null, "15": null, "14": null, "13": null, "12": null,
+      "11": [5,5],
+      "10": null,
+      "9": null,
+      "8": [4,4],
+      "7": null,
+      "6": [3,3],
+      "5": null,
+      "4": null,
+      "3": [2,2],
+      "2": null,
+      "1": [0,1]
+    }
+  },
+  "16_0-16_11": {
+    "_desc": "Edad 16:0 - 16:11. Voltear clavijas (DM1), Montar triángulo (DM2), Dibujar trazado (DM3), Atrapar pelota mejor/otra mano (PA1/PA2), Lanzar diana (PA3), Equilibrio dos soportes (E1), Andar atrás talón-punta (E2), Saltar pata coja zigzag (E3). Tabla escaneada.",
+    "_nota": "DM1=Voltear clavijas, DM2=Montar triángulo, PA1=Atrapar pelota mejor mano, PA2=Atrapar pelota otra mano, PA3=Lanzar diana, E1=Equilibrio dos soportes, E2=Andar atrás talón-punta, E3=Saltar zigzag (mejor/otra pierna)",
+    "DM1_mano_preferida": {
+      "19": null, "18": null, "17": null,
+      "16": [null, 10],
+      "15": [12, 13],
+      "14": null,
+      "13": [14, 14],
+      "12": [15, 15],
+      "11": [16, 17],
+      "10": null,
+      "9": [18, 18],
+      "8": [19, 19],
+      "7": [20, 20],
+      "6": [21, 21],
+      "5": [22, 22],
+      "4": [23, 23],
+      "3": [24, 24],
+      "2": [25, 25],
+      "1": [27, null]
+    },
+    "DM1_mano_no_preferida": {
+      "19": null, "18": null, "17": null,
+      "16": null,
+      "15": [null, 12],
+      "14": [14, 15],
+      "13": [16, 17],
+      "12": [18, 18],
+      "11": [19, 19],
+      "10": [20, 21],
+      "9": [22, 22],
+      "8": [23, 24],
+      "7": [25, 25],
+      "6": [26, 26],
+      "5": [27, 28],
+      "4": [29, 29],
+      "3": [30, 31],
+      "2": [32, 32],
+      "1": [34, null]
+    },
+    "DM2_montar_triangulo": {
+      "19": null, "18": null, "17": null,
+      "16": null,
+      "15": [null, 16],
+      "14": [18, 21],
+      "13": [22, 25],
+      "12": [26, 28],
+      "11": [29, 32],
+      "10": [33, 36],
+      "9": [37, 40],
+      "8": [41, 44],
+      "7": [45, 47],
+      "6": [48, 51],
+      "5": [52, 55],
+      "4": [56, 59],
+      "3": [60, 63],
+      "2": [64, 66],
+      "1": [68, null]
+    },
+    "DM3_dibujar_trazado": {
+      "19": null, "18": null, "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": null,
+      "12": null,
+      "11": [0, 0],
+      "10": null,
+      "9": null,
+      "8": null,
+      "7": [1, 1],
+      "6": null,
+      "5": null,
+      "4": null,
+      "3": [2, 2],
+      "2": null,
+      "1": [4, null]
+    },
+    "PA1_atrapar_mejor_mano": {
+      "19": null, "18": null, "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": null,
+      "12": [10, 10],
+      "11": null,
+      "10": [9, 9],
+      "9": [8, 8],
+      "8": null,
+      "7": [7, 7],
+      "6": [6, 6],
+      "5": null,
+      "4": [5, 5],
+      "3": [4, 4],
+      "2": null,
+      "1": [0, 3]
+    },
+    "PA2_atrapar_otra_mano": {
+      "19": null, "18": null, "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": [10, 10],
+      "12": null,
+      "11": [9, 9],
+      "10": [8, 8],
+      "9": [7, 7],
+      "8": null,
+      "7": [6, 6],
+      "6": [5, 5],
+      "5": [4, 4],
+      "4": null,
+      "3": [3, 3],
+      "2": [2, 2],
+      "1": [0, 1]
+    },
+    "PA3_lanzar_diana": {
+      "19": null, "18": null, "17": null,
+      "16": null,
+      "15": [10, 10],
+      "14": [9, 9],
+      "13": [8, 8],
+      "12": null,
+      "11": [7, 7],
+      "10": [6, 6],
+      "9": [5, 5],
+      "8": null,
+      "7": [4, 4],
+      "6": [3, 3],
+      "5": null,
+      "4": [2, 2],
+      "3": [1, 1],
+      "2": [0, 0],
+      "1": null
+    },
+    "E1_dos_soportes": {
+      "19": null, "18": null, "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": null,
+      "12": [30, 30],
+      "11": [28, 29],
+      "10": [26, 27],
+      "9": [24, 25],
+      "8": [22, 23],
+      "7": [20, 21],
+      "6": [18, 19],
+      "5": [16, 17],
+      "4": [14, 15],
+      "3": [11, 13],
+      "2": [5, 10],
+      "1": [0, 4]
+    },
+    "E2_talon_punta_atras": {
+      "19": null, "18": null, "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": null,
+      "12": [15, 15],
+      "11": null,
+      "10": null,
+      "9": null,
+      "8": [14, 14],
+      "7": [13, 13],
+      "6": [12, 12],
+      "5": [9, 11],
+      "4": [8, 8],
+      "3": [7, 7],
+      "2": [6, 6],
+      "1": [0, 5]
+    },
+    "E3_zigzag_mejor": {
+      "19": null, "18": null, "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": null,
+      "12": null,
+      "11": [5, 5],
+      "10": null,
+      "9": null,
+      "8": null,
+      "7": null,
+      "6": null,
+      "5": null,
+      "4": null,
+      "3": null,
+      "2": null,
+      "1": [0, 4]
+    },
+    "E3_zigzag_otra": {
+      "19": null, "18": null, "17": null,
+      "16": null,
+      "15": null,
+      "14": null,
+      "13": null,
+      "12": null,
+      "11": [5, 5],
+      "10": null,
+      "9": null,
+      "8": [4, 4],
+      "7": null,
+      "6": [3, 3],
+      "5": null,
+      "4": [2, 2],
+      "3": [1, 1],
+      "2": null,
+      "1": [0, 0]
+    }
+  }
+  }
+};
+</script>
+    <script id="mabc2-preguntas-embed">window.__MABC2_PREGUNTAS = {"data":[{"bloque":"Destreza manual PD","items":[{"pregunta":"DM1* Introducir monedas (mano preferida). Puntuación directa.","criterio":"Registrar tiempo en segundos o número de aciertos según el manual y la banda de edad.","explicacion":"El niño introduce monedas en una hucha con la mano preferida. Anotar la puntuación directa según las instrucciones del manual M-ABC2 para la banda de edad correspondiente.","respuestas":["Puntuación directa"]},{"pregunta":"DM1* Introducir monedas (mano no preferida). Puntuación directa.","criterio":"Registrar tiempo en segundos o número de aciertos según el manual y la banda de edad.","explicacion":"El niño introduce monedas en una hucha con la mano no preferida. Anotar la puntuación directa según el manual para la banda de edad.","respuestas":["Puntuación directa"]},{"pregunta":"DM2 Enhebrar cuentas / Entretejer cordel / Montar triángulo (según edad). Puntuación directa.","criterio":"La prueba varía según la banda de edad. Registrar la puntuación directa indicada en el manual.","explicacion":"Según edad: enhebrar cuentas, entretejer cordel o montar triángulo. Anotar la puntuación directa según tabla 1 del manual.","respuestas":["Puntuación directa"]},{"pregunta":"DM3 Dibujar el trazado. Puntuación directa.","criterio":"Registrar errores o tiempo según el manual para la banda de edad.","explicacion":"El niño dibuja siguiendo el trazado. Anotar la puntuación directa (errores o tiempo) según las instrucciones del manual.","respuestas":["Puntuación directa"]}]},{"bloque":"Destreza manual PE","items":[{"pregunta":"DM1* (mano preferida). Puntuación escalar (1-19).","criterio":"Convertir la puntuación directa a escalar mediante tabla 1 del manual para la banda de edad.","explicacion":"Puntuación escalar obtenida a partir de la puntuación directa usando los baremos tabla 1.","respuestas":["Puntuación escalar"]},{"pregunta":"DM1* (mano no preferida). Puntuación escalar (1-19).","criterio":"Convertir la puntuación directa a escalar mediante tabla 1 del manual.","explicacion":"Puntuación escalar obtenida a partir de la puntuación directa usando los baremos tabla 1.","respuestas":["Puntuación escalar"]},{"pregunta":"DM2. Puntuación escalar (1-19).","criterio":"Convertir la puntuación directa a escalar mediante tabla 1 del manual.","explicacion":"Puntuación escalar obtenida a partir de la puntuación directa usando los baremos tabla 1.","respuestas":["Puntuación escalar"]},{"pregunta":"DM3. Puntuación escalar (1-19).","criterio":"Convertir la puntuación directa a escalar mediante tabla 1 del manual.","explicacion":"Puntuación escalar obtenida a partir de la puntuación directa usando los baremos tabla 1.","respuestas":["Puntuación escalar"]}]},{"bloque":"Destreza manual (Dimensión)","items":[{"pregunta":"Puntuación de la dimensión DM (suma escalares).","criterio":"Suma de las puntuaciones escalares de DM1 (promedio de ambas manos), DM2 y DM3. DM1 cuenta con el promedio de ambas manos.","explicacion":"Se suman las tres puntuaciones escalares que contribuyen a la dimensión Destreza manual. Para DM1 se usa el promedio de mano preferida y no preferida.","respuestas":["Puntuación directa"]},{"pregunta":"Puntuación escalar de la dimensión DM (1-19).","criterio":"Obtener de la tabla 2 del manual según la suma de la dimensión.","explicacion":"Convertir la suma de escalares de la dimensión DM a puntuación escalar de dimensión usando tabla 2 (baremos de dimensiones).","respuestas":["Puntuación escalar"]},{"pregunta":"Percentil de la dimensión DM.","criterio":"Obtener de la tabla 2 del manual según la puntuación escalar de la dimensión.","explicacion":"Percentil correspondiente a la puntuación escalar de la dimensión Destreza manual según tabla 2.","respuestas":["Percentil"]}]},{"bloque":"Puntería y atrape PD","items":[{"pregunta":"PA1 Atrapar el saquito / Atrapar dos manos / Atrapar pelota mejor mano (según edad). Puntuación directa.","criterio":"La prueba varía según la banda de edad. Registrar la puntuación directa según el manual.","explicacion":"Según edad: atrapar saquito, atrapar con dos manos o atrapar pelota con mejor mano. Anotar la puntuación directa según tabla 1.","respuestas":["Puntuación directa"]},{"pregunta":"PA2 Lanzar el saquito a una diana / Lanzar diana. Puntuación directa.","criterio":"Registrar aciertos o puntuación según el manual para la banda de edad.","explicacion":"El niño lanza el saquito (o pelota en bandas mayores) a la diana. Anotar la puntuación directa según el manual.","respuestas":["Puntuación directa"]}]},{"bloque":"Puntería y atrape PE","items":[{"pregunta":"PA1. Puntuación escalar (1-19).","criterio":"Convertir la puntuación directa a escalar mediante tabla 1 del manual.","explicacion":"Puntuación escalar obtenida a partir de la puntuación directa usando los baremos tabla 1.","respuestas":["Puntuación escalar"]},{"pregunta":"PA2. Puntuación escalar (1-19).","criterio":"Convertir la puntuación directa a escalar mediante tabla 1 del manual.","explicacion":"Puntuación escalar obtenida a partir de la puntuación directa usando los baremos tabla 1.","respuestas":["Puntuación escalar"]}]},{"bloque":"Puntería y atrape (Dimensión)","items":[{"pregunta":"Puntuación de la dimensión PA (suma escalares).","criterio":"Suma de las puntuaciones escalares de PA1 y PA2.","explicacion":"Se suman las puntuaciones escalares de PA1 y PA2 para obtener la puntuación de la dimensión Puntería y atrape.","respuestas":["Puntuación directa"]},{"pregunta":"Puntuación escalar de la dimensión PA (1-19).","criterio":"Obtener de la tabla 2 del manual según la suma de la dimensión.","explicacion":"Convertir la suma de escalares de la dimensión PA a puntuación escalar de dimensión usando tabla 2.","respuestas":["Puntuación escalar"]},{"pregunta":"Percentil de la dimensión PA.","criterio":"Obtener de la tabla 2 del manual según la puntuación escalar de la dimensión.","explicacion":"Percentil correspondiente a la puntuación escalar de la dimensión Puntería y atrape según tabla 2.","respuestas":["Percentil"]}]},{"bloque":"Equilibrio PD","items":[{"pregunta":"E1* Equilibrio sobre una pierna (mejor pierna). Puntuación directa.","criterio":"Registrar tiempo en segundos manteniendo el equilibrio según el manual.","explicacion":"El niño se mantiene en equilibrio sobre la mejor pierna. Anotar la puntuación directa para la banda de edad.","respuestas":["Puntuación directa"]},{"pregunta":"E1* Equilibrio sobre una pierna (otra pierna). Puntuación directa.","criterio":"Registrar tiempo en segundos manteniendo el equilibrio según el manual.","explicacion":"El niño se mantiene en equilibrio sobre la otra pierna. Anotar la puntuación directa según el manual.","respuestas":["Puntuación directa"]},{"pregunta":"E2 Andar de puntillas / Andar talón-punta (según edad). Puntuación directa.","criterio":"La prueba varía según la banda de edad. Registrar la puntuación directa según el manual.","explicacion":"Según edad: andar de puntillas o andar talón-punta. Anotar la puntuación directa según tabla 1.","respuestas":["Puntuación directa"]},{"pregunta":"E3 Saltar alfombrillas / Pata coja / Zigzag (según edad). Puntuación directa.","criterio":"La prueba varía según la banda de edad. En bandas 7:0–10:11 y 11+ hay puntuación para mejor y otra pierna.","explicacion":"Según edad: saltar alfombrillas, saltar pata coja en línea o zigzag. Anotar la puntuación directa; en bandas 7:0–10:11 y 11+ registrar también E3 otra pierna si aplica.","respuestas":["Puntuación directa"]}]},{"bloque":"Equilibrio PE","items":[{"pregunta":"E1* (mejor pierna). Puntuación escalar (1-19).","criterio":"Convertir la puntuación directa a escalar mediante tabla 1 del manual.","explicacion":"Puntuación escalar obtenida a partir de la puntuación directa usando los baremos tabla 1.","respuestas":["Puntuación escalar"]},{"pregunta":"E1* (otra pierna). Puntuación escalar (1-19).","criterio":"Convertir la puntuación directa a escalar mediante tabla 1 del manual.","explicacion":"Puntuación escalar obtenida a partir de la puntuación directa usando los baremos tabla 1.","respuestas":["Puntuación escalar"]},{"pregunta":"E2. Puntuación escalar (1-19).","criterio":"Convertir la puntuación directa a escalar mediante tabla 1 del manual.","explicacion":"Puntuación escalar obtenida a partir de la puntuación directa usando los baremos tabla 1.","respuestas":["Puntuación escalar"]},{"pregunta":"E3. Puntuación escalar (1-19).","criterio":"Convertir la puntuación directa a escalar mediante tabla 1 del manual. En pruebas duales se usa el promedio de ambas piernas.","explicacion":"Puntuación escalar obtenida a partir de la puntuación directa usando los baremos tabla 1.","respuestas":["Puntuación escalar"]}]},{"bloque":"Equilibrio (Dimensión)","items":[{"pregunta":"Puntuación de la dimensión E (suma escalares).","criterio":"Suma de las puntuaciones escalares de E1 (promedio de ambas piernas), E2 y E3. E1 cuenta con el promedio de ambas piernas.","explicacion":"Se suman las tres puntuaciones escalares que contribuyen a la dimensión Equilibrio. Para E1 se usa el promedio de mejor y otra pierna.","respuestas":["Puntuación directa"]},{"pregunta":"Puntuación escalar de la dimensión E (1-19).","criterio":"Obtener de la tabla 2 del manual según la suma de la dimensión.","explicacion":"Convertir la suma de escalares de la dimensión E a puntuación escalar de dimensión usando tabla 2.","respuestas":["Puntuación escalar"]},{"pregunta":"Percentil de la dimensión E.","criterio":"Obtener de la tabla 2 del manual según la puntuación escalar de la dimensión.","explicacion":"Percentil correspondiente a la puntuación escalar de la dimensión Equilibrio según tabla 2.","respuestas":["Percentil"]}]},{"bloque":"Total","items":[{"pregunta":"Puntuación total (suma escalares).","criterio":"Suma de las puntuaciones de la dimensión DM + PA + E (cada una es la suma de escalares de sus pruebas).","explicacion":"Se suman las tres puntuaciones de dimensión (suma escalares de DM, de PA y de E) para obtener la puntuación total del test.","respuestas":["Puntuación directa"]},{"pregunta":"Puntuación escalar total (1-19).","criterio":"Obtener de la tabla 3a del manual según la puntuación total.","explicacion":"Convertir la puntuación total a puntuación escalar total usando tabla 3a (baremos totales).","respuestas":["Puntuación escalar"]},{"pregunta":"Percentil total.","criterio":"Obtener de la tabla 3a del manual según la puntuación escalar total.","explicacion":"Percentil correspondiente a la puntuación escalar total del test según tabla 3a.","respuestas":["Percentil"]}]}]};</script>
+    <div class="container" id="app">
+        <div class="header">
+            <h1>M-ABC2 – Cargando...</h1>
+        </div>
+    </div>
+
+    <script>
+        console.log('🎬 [MABC2] ========== SCRIPT INICIADO ==========');
+
+        (function(){
+            const context = window.EMOOTI_CONTEXT || {};
+            const studentData = context.student || (context.students && context.students[0]);
+            if (!studentData) {
+                console.warn('⚠️ [MABC2] No hay alumno asignado (modo standalone o sin contexto EMOOTI)');
+            }
+
+            const submitUrl = window.EMOOTI_SUBMIT_URL || '/api/functions/submitEmotiTestPublic';
+            const testStartTimestamp = Date.now();
+            const testLinkWithParams = context.test_link || window.location.href;
+            let BAREMOS = (context.configuration && context.configuration.baremos) || null;
+
+            console.log('👤 [MABC2] studentData:', studentData);
+
+            const PRUEBAS = [
+                { id: 'DM1_preferida', label: 'DM1* Introducir monedas (mano preferida)', dual: true },
+                { id: 'DM1_no_preferida', label: 'DM1* Introducir monedas (mano no preferida)', dual: true },
+                { id: 'DM2', label: 'DM2 Enhebrar cuentas', dual: false },
+                { id: 'DM3', label: 'DM3 Dibujar el trazado', dual: false },
+                { id: 'PA1', label: 'PA1 Atrapar el saquito', dual: false },
+                { id: 'PA2', label: 'PA2 Lanzar el saquito a una diana', dual: false },
+                { id: 'E1_mejor', label: 'E1* Equilibrio sobre una pierna (mejor pierna)', dual: true },
+                { id: 'E1_otra', label: 'E1* Equilibrio sobre una pierna (otra pierna)', dual: true },
+                { id: 'E2', label: 'E2 Andar de puntillas', dual: false },
+                { id: 'E3', label: 'E3 Saltar sobre alfombrillas', dual: false }
+            ];
+
+            function getEdadBand(anios, meses) {
+                var m = (anios || 0) * 12 + (meses || 0);
+                if (m <= 53) return '4_0-4_5';
+                if (m <= 59) return '4_6-4_11';
+                if (m <= 71) return '5_0-5_11';
+                if (m <= 83) return '6_0-6_11';
+                if (m <= 95) return '7_0-7_11';
+                if (m <= 107) return '8_0-8_11';
+                if (m <= 119) return '9_0-9_11';
+                if (m <= 131) return '10_0-10_11';
+                if (m <= 143) return '11_0-11_11';
+                if (m <= 155) return '12_0-12_11';
+                if (m <= 167) return '13_0-13_11';
+                if (m <= 179) return '14_0-14_11';
+                if (m <= 191) return '15_0-15_11';
+                return '16_0-16_11';
+            }
+
+            function directToScalar(tablaPrueba, direct) {
+                if (tablaPrueba == null || direct === '' || direct === null || isNaN(Number(direct))) return null;
+                const d = Number(direct);
+                for (let pe = 19; pe >= 1; pe--) {
+                    const r = tablaPrueba[String(pe)];
+                    if (r == null) continue;
+                    const min = r[0], max = r[1];
+                    const ok = (min === null || d >= min) && (max === null || d <= max);
+                    if (ok) return pe;
+                }
+                return null;
+            }
+
+            function dualScalar(pe1, pe2) {
+                if (pe1 == null || pe2 == null) return null;
+                const avg = (pe1 + pe2) / 2;
+                return avg > 10 ? Math.ceil(avg) : Math.floor(avg);
+            }
+
+            function sumaToPePercentil(tabla, suma, colMin, colMax) {
+                if (suma == null || isNaN(suma)) return { pe: null, pc: null };
+                const filas = tabla.filas || [];
+                for (let i = 0; i < filas.length; i++) {
+                    const f = filas[i];
+                    const min = f[colMin], max = f[colMax];
+                    const ok = (min === null || suma >= min) && (max === null || suma <= max);
+                    if (ok) return { pe: f.pe, pc: f.pc };
+                }
+                return { pe: null, pc: null };
+            }
+
+            function renderForm() {
+                const app = document.getElementById('app');
+                let html = '<div class="header">';
+                html += '<h1>M-ABC2 – Hoja de registro</h1>';
+                html += '<div class="student-info">';
+                html += '<p><strong>Alumno/a:</strong> ' + (studentData ? (studentData.full_name || studentData.nombre || 'No especificado') : 'No asignado (uso standalone)') + '</p>';
+                html += '<p><strong>Fecha:</strong> ' + new Date().toLocaleDateString('es-ES') + '</p>';
+                html += '</div></div>';
+                html += '<div class="content">';
+
+                html += '<div class="col-pruebas">';
+                html += '<div class="edad-row"><label>Edad cronológica:</label> <label>Años</label><input type="number" id="edad_anios" min="4" max="16" value="5" placeholder="5"> <label>Meses</label><input type="number" id="edad_meses" min="0" max="11" value="0" placeholder="0"> <span style="font-size:12px;color:#666;">(ej. 5:3 → tabla 5:0–5:11.)</span> <strong id="banda-aplicada" style="font-size:13px;color:#333;margin-left:8px;"></strong></div>';
+
+                html += '<div class="bloque"><div class="bloque-header">Destreza manual (DM)</div><div class="bloque-content">';
+                [0,1,2,3].forEach(i => {
+                    const p = PRUEBAS[i];
+                    html += '<div class="item">';
+                    html += '<span class="item-label">' + p.label + '</span>';
+                    html += '<div class="item-inputs">';
+                    html += '<label>Directa</label><input type="number" id="directa_' + p.id + '" data-id="' + p.id + '" min="0" step="1" placeholder="—">';
+                    html += '<label>Escalar</label><span class="escalar-readonly" id="escalar_' + p.id + '">—</span>';
+                    html += '</div></div>';
+                });
+                html += '</div></div>';
+
+                html += '<div class="bloque"><div class="bloque-header">Puntería y atrape (PA)</div><div class="bloque-content">';
+                [4,5].forEach(i => {
+                    const p = PRUEBAS[i];
+                    html += '<div class="item"><span class="item-label">' + p.label + '</span><div class="item-inputs"><label>Directa</label><input type="number" id="directa_' + p.id + '" data-id="' + p.id + '" min="0" step="1" placeholder="—"><label>Escalar</label><span class="escalar-readonly" id="escalar_' + p.id + '">—</span></div></div>';
+                });
+                html += '</div></div>';
+
+                html += '<div class="bloque"><div class="bloque-header">Equilibrio (E)</div><div class="bloque-content">';
+                [6,7,8,9].forEach(i => {
+                    const p = PRUEBAS[i];
+                    html += '<div class="item"><span class="item-label">' + p.label + '</span><div class="item-inputs"><label>Directa</label><input type="number" id="directa_' + p.id + '" data-id="' + p.id + '" min="0" step="1" placeholder="—"><label>Escalar</label><span class="escalar-readonly" id="escalar_' + p.id + '">—</span></div></div>';
+                });
+                html += '<div class="item" id="row_E3_otra"><span class="item-label">E3* (otra pierna/pie) <span style="font-size:11px;color:#667eea;">(edades 7–16)</span></span><div class="item-inputs"><label>Directa</label><input type="number" id="directa_E3_otra" min="0" step="1" placeholder="—"><label>Escalar</label><span class="escalar-readonly" id="escalar_E3_otra">—</span></div></div>';
+                html += '</div></div>';
+                html += '</div>';
+
+                html += '<div class="col-resultados">';
+                html += '<div class="box-resultado"><h3>Destreza manual (DM)</h3>';
+                html += '<div class="fila">Suma escalares DM <span class="nota-dual" title="DM1: promedio ambas manos">*</span>: <span class="valor" id="dim_dm_suma">—</span></div>';
+                html += '<div class="fila">Escalar dimensión: <span class="valor" id="dim_dm_pe">—</span></div>';
+                html += '<div class="fila">Percentil: <span class="valor" id="dim_dm_pc">—</span></div></div>';
+                html += '<div class="box-resultado"><h3>Puntería y atrape (PA)</h3>';
+                html += '<div class="fila">Suma escalares PA: <span class="valor" id="dim_pa_suma">—</span></div>';
+                html += '<div class="fila">Escalar dimensión: <span class="valor" id="dim_pa_pe">—</span></div>';
+                html += '<div class="fila">Percentil: <span class="valor" id="dim_pa_pc">—</span></div></div>';
+                html += '<div class="box-resultado"><h3>Equilibrio (E)</h3>';
+                html += '<div class="fila">Suma escalares E <span class="nota-dual" title="E1: promedio ambas piernas">*</span>: <span class="valor" id="dim_e_suma">—</span></div>';
+                html += '<div class="fila">Escalar dimensión: <span class="valor" id="dim_e_pe">—</span></div>';
+                html += '<div class="fila">Percentil: <span class="valor" id="dim_e_pc">—</span></div></div>';
+                html += '<div class="box-total"><h3>Total</h3>';
+                html += '<div class="fila">Suma total escalares: <span class="valor" id="total_suma">—</span></div>';
+                html += '<div class="fila">Escalar total: <span class="valor" id="total_pe">—</span></div>';
+                html += '<div class="fila">Percentil total: <span class="valor" id="total_pc">—</span></div></div>';
+                html += '</div>';
+
+                html += '<div class="submit-container"><div id="errorMsg"></div><button type="button" id="btnSubmit" class="btn-submit">Enviar Evaluación</button>';
+                html += '<div class="criterios-toggle" id="toggleCriterios">Ver criterios y preguntas del manual (incluidas en esta hoja)</div>';
+                html += '<div class="criterios-box" id="criteriosBox"></div></div>';
+                html += '</div>';
+                app.innerHTML = html;
+                attachEvents();
+                updateEscalares();
+            }
+
+            function getBandParaTabla() {
+                var band = getBand();
+                if (BAREMOS && BAREMOS.tabla1_por_edad && BAREMOS.tabla1_por_edad[band]) return band;
+                if (band === '5_0-5_11') return '6_0-6_11';
+                if (band === '11_0-11_11') return '12_0-12_11';
+                return band;
+            }
+
+            function getTabla1() {
+                if (!BAREMOS || !BAREMOS.tabla1_por_edad) return null;
+                var band = getBandParaTabla();
+                return BAREMOS.tabla1_por_edad[band] || null;
+            }
+
+            function getBand() {
+                const anios = parseInt(document.getElementById('edad_anios').value, 10) || 5;
+                const meses = parseInt(document.getElementById('edad_meses').value, 10) || 0;
+                return getEdadBand(anios, meses);
+            }
+
+            function keysForBand(band) {
+                const b47 = ['4_0-4_5','4_6-4_11','5_0-5_11','6_0-6_11'];
+                const b710 = ['7_0-7_11','8_0-8_11','9_0-9_11','10_0-10_11'];
+                if (b47.indexOf(band) !== -1) return { dm1p:'DM1_mano_preferida', dm1n:'DM1_mano_no_preferida', dm2:'DM2_enhebrar_cuentas', dm3:'DM3_dibujar_trazado', pa1:'PA1_atrapar_saquito', pa2:'PA2_lanzar_diana', e1m:'E1_mejor_pierna', e1o:'E1_otra_pierna', e2:'E2_andar_puntillas', e3:'E3_saltar_alfombrillas', e3dual: false };
+                if (b710.indexOf(band) !== -1) return { dm1p:'DM1_mano_preferida', dm1n:'DM1_mano_no_preferida', dm2:'DM2_entretejer_cordel', dm3:'DM3_dibujar_trazado', pa1:'PA1_atrapar_dos_manos', pa2:'PA2_lanzar_diana', e1m:'E1_mejor_pierna', e1o:'E1_otra_pierna', e2:'E2_talon_punta', e3m:'E3_pata_coja_mejor', e3o:'E3_pata_coja_otra', e3dual: true };
+                return { dm1p:'DM1_mano_preferida', dm1n:'DM1_mano_no_preferida', dm2:'DM2_montar_triangulo', dm3:'DM3_dibujar_trazado', pa1:'PA1_atrapar_mejor_mano', pa2:'PA2_atrapar_otra_mano', pa3:'PA3_lanzar_diana', e1:'E1_dos_soportes', e2:'E2_talon_punta_atras', e3m:'E3_zigzag_mejor', e3o:'E3_zigzag_otra', e3dual: true, band11: true };
+            }
+
+            // Almacena los últimos escalares calculados para usarlos en getRawResponses
+            let _lastEscalares = {};
+            let _lastDirectas = {};
+            let _lastDimData = {};
+
+            function updateEscalares() {
+                const bandCrono = getBand();
+                const band = getBandParaTabla();
+                const k = keysForBand(band);
+                const tabla1 = getTabla1();
+                const bandaEl = document.getElementById('banda-aplicada');
+                if (bandaEl) {
+                    if (tabla1) {
+                        var bandLabel = band.replace(/_/g, ':').replace(/-/g, '–');
+                        if (band !== bandCrono)
+                            bandLabel = bandCrono.replace(/_/g, ':').replace(/-/g, '–') + ' (tabla ' + bandLabel + ')';
+                        else
+                            bandLabel = 'Tabla: ' + bandLabel;
+                        bandaEl.textContent = bandLabel;
+                    } else bandaEl.textContent = '';
+                }
+                const rowE3otra = document.getElementById('row_E3_otra');
+                if (rowE3otra) rowE3otra.style.display = k.e3dual ? '' : 'none';
+
+                if (!tabla1) {
+                    PRUEBAS.forEach(p => { const el = document.getElementById('escalar_' + p.id); if (el) el.textContent = '—'; });
+                    const elE3o = document.getElementById('escalar_E3_otra'); if (elE3o) elE3o.textContent = '—';
+                    updateDimensionesYTotal(null); return;
+                }
+
+                const directas = {};
+                PRUEBAS.forEach(p => { const inp = document.getElementById('directa_' + p.id); directas[p.id] = inp && inp.value !== '' ? Number(inp.value) : null; });
+                const inpE3o = document.getElementById('directa_E3_otra');
+                directas.E3_otra = inpE3o && inpE3o.value !== '' ? Number(inpE3o.value) : null;
+
+                const escalares = {};
+                const pePref = directToScalar(tabla1[k.dm1p], directas.DM1_preferida);
+                const peNoPref = directToScalar(tabla1[k.dm1n], directas.DM1_no_preferida);
+                escalares.DM1_preferida = pePref;
+                escalares.DM1_no_preferida = peNoPref;
+                escalares.DM1 = (directas.DM1_preferida != null && directas.DM1_no_preferida != null) ? dualScalar(pePref, peNoPref) : null;
+                escalares.DM2 = directToScalar(tabla1[k.dm2], directas.DM2);
+                escalares.DM3 = directToScalar(tabla1[k.dm3], directas.DM3);
+                escalares.PA1 = directToScalar(tabla1[k.pa1], directas.PA1);
+                escalares.PA2 = directToScalar(tabla1[k.pa2], directas.PA2);
+                escalares.PA3 = (k.band11 && tabla1[k.pa3]) ? directToScalar(tabla1[k.pa3], directas.PA2) : null; // PA3 usa el mismo input que PA2 en band11
+
+                if (k.band11) {
+                    escalares.E1 = directToScalar(tabla1[k.e1], directas.E1_mejor);
+                    escalares.E1_mejor = escalares.E1;
+                    escalares.E1_otra = null;
+                } else {
+                    const peMejor = directToScalar(tabla1[k.e1m], directas.E1_mejor);
+                    const peOtra = directToScalar(tabla1[k.e1o], directas.E1_otra);
+                    escalares.E1_mejor = peMejor;
+                    escalares.E1_otra = peOtra;
+                    escalares.E1 = (directas.E1_mejor != null && directas.E1_otra != null) ? dualScalar(peMejor, peOtra) : null;
+                }
+                escalares.E2 = directToScalar(tabla1[k.e2], directas.E2);
+                if (k.e3dual) {
+                    const peE3m = k.e3m ? directToScalar(tabla1[k.e3m], directas.E3) : null;
+                    const peE3o = k.e3o ? directToScalar(tabla1[k.e3o], directas.E3_otra) : null;
+                    escalares.E3 = (peE3m != null && peE3o != null) ? dualScalar(peE3m, peE3o) : (peE3m != null ? peE3m : peE3o);
+                    escalares.E3_mejor = peE3m;
+                    escalares.E3_otra = peE3o;
+                } else {
+                    escalares.E3 = directToScalar(tabla1[k.e3], directas.E3);
+                    escalares.E3_mejor = escalares.E3;
+                    escalares.E3_otra = null;
+                }
+
+                PRUEBAS.forEach(p => {
+                    let val = escalares[p.id];
+                    if (p.id === 'DM1_preferida') val = escalares.DM1_preferida;
+                    if (p.id === 'DM1_no_preferida') val = escalares.DM1_no_preferida;
+                    if (p.id === 'E1_mejor') val = escalares.E1_mejor;
+                    if (p.id === 'E1_otra') val = escalares.E1_otra;
+                    const el = document.getElementById('escalar_' + p.id);
+                    if (el) el.textContent = val != null ? val : '—';
+                });
+                const elE3o = document.getElementById('escalar_E3_otra');
+                if (elE3o && k.e3dual) elE3o.textContent = escalares.E3_otra != null ? escalares.E3_otra : '—';
+
+                const sumDM = [escalares.DM1, escalares.DM2, escalares.DM3].filter(x => x != null);
+                const paVals = [escalares.PA1, escalares.PA2];
+                if (k.band11) paVals.push(escalares.PA3);
+                const sumPA = paVals.filter(x => x != null);
+                const sumE = [escalares.E1, escalares.E2, escalares.E3].filter(x => x != null);
+                const sumaDM = sumDM.length === 3 ? sumDM.reduce((a,b)=>a+b,0) : null;
+                const sumaPA = sumPA.length >= 2 ? sumPA.reduce((a,b)=>a+b,0) : null;
+                const sumaE = sumE.length === 3 ? sumE.reduce((a,b)=>a+b,0) : null;
+                const totalSuma = (sumaDM != null && sumaPA != null && sumaE != null) ? sumaDM + sumaPA + sumaE : null;
+
+                // Guardar para getRawResponses
+                _lastEscalares = escalares;
+                _lastDirectas = directas;
+
+                updateDimensionesYTotal({ sumaDM, sumaPA, sumaE, totalSuma, escalares });
+            }
+
+            function updateDimensionesYTotal(datos) {
+                const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v != null ? v : '—'; };
+                if (!datos) {
+                    ['dim_dm_suma','dim_dm_pe','dim_dm_pc','dim_pa_suma','dim_pa_pe','dim_pa_pc','dim_e_suma','dim_e_pe','dim_e_pc','total_suma','total_pe','total_pc'].forEach(id => set(id, '—'));
+                    _lastDimData = {};
+                    return;
+                }
+                set('dim_dm_suma', datos.sumaDM);
+                set('dim_pa_suma', datos.sumaPA);
+                set('dim_e_suma', datos.sumaE);
+                set('total_suma', datos.totalSuma);
+
+                let dmPe = null, dmPc = null, paPe = null, paPc = null, ePe = null, ePc = null, totalPe = null, totalPc = null;
+
+                if (BAREMOS && BAREMOS.tabla2_dimensiones) {
+                    const t2 = BAREMOS.tabla2_dimensiones;
+                    const dm = sumaToPePercentil(t2, datos.sumaDM, 'dm_min', 'dm_max');
+                    const pa = sumaToPePercentil(t2, datos.sumaPA, 'pa_min', 'pa_max');
+                    const e = sumaToPePercentil(t2, datos.sumaE, 'e_min', 'e_max');
+                    dmPe = dm.pe; dmPc = dm.pc;
+                    paPe = pa.pe; paPc = pa.pc;
+                    ePe = e.pe; ePc = e.pc;
+                    set('dim_dm_pe', dmPe); set('dim_dm_pc', dmPc != null ? dmPc + '%' : '—');
+                    set('dim_pa_pe', paPe); set('dim_pa_pc', paPc != null ? paPc + '%' : '—');
+                    set('dim_e_pe', ePe); set('dim_e_pc', ePc != null ? ePc + '%' : '—');
+                }
+                if (BAREMOS && BAREMOS.tabla3a_total && datos.totalSuma != null) {
+                    const t3 = BAREMOS.tabla3a_total;
+                    (t3.filas || []).forEach(f => {
+                        const ok = (f.min === null || datos.totalSuma >= f.min) && (f.max === null || datos.totalSuma <= f.max);
+                        if (ok) { totalPe = f.pe; totalPc = f.pc; }
+                    });
+                    set('total_pe', totalPe);
+                    set('total_pc', totalPc != null ? totalPc + '%' : '—');
+                }
+
+                // Guardar para payload
+                _lastDimData = {
+                    sumaDM: datos.sumaDM, dmPe, dmPc,
+                    sumaPA: datos.sumaPA, paPe, paPc,
+                    sumaE: datos.sumaE, ePe, ePc,
+                    totalSuma: datos.totalSuma, totalPe, totalPc
+                };
+            }
+
+            // =====================================================================
+            // FIX PRINCIPAL: getRawResponses ahora devuelve formato plano
+            // compatible con EMOOTI (igual que Logopedia)
+            // =====================================================================
+            function getRawResponses() {
+                const anios = (document.getElementById('edad_anios') || {}).value || '';
+                const meses = (document.getElementById('edad_meses') || {}).value || '';
+                const band = getBand();
+                const k = keysForBand(band);
+                const d = _lastDirectas;
+                const e = _lastEscalares;
+                const dm = _lastDimData;
+
+                const s = (v) => (v != null && v !== undefined && v !== '') ? String(v) : '';
+
+                // Formato plano: raw_responses["BLOQUE"]["campo"] = string
+                // EMOOTI renderiza cada campo como una fila "Respuesta: valor"
+                const rr = {};
+
+                rr['INFO'] = {
+                    'Edad_años': s(anios),
+                    'Edad_meses': s(meses),
+                    'Banda_edad': band.replace(/_/g, ':').replace(/-/g, '–')
+                };
+
+                rr['DM'] = {
+                    'DM1_pref_directa': s(d.DM1_preferida),
+                    'DM1_pref_escalar': s(e.DM1_preferida),
+                    'DM1_nopref_directa': s(d.DM1_no_preferida),
+                    'DM1_nopref_escalar': s(e.DM1_no_preferida),
+                    'DM1_escalar_dual': s(e.DM1),
+                    'DM2_directa': s(d.DM2),
+                    'DM2_escalar': s(e.DM2),
+                    'DM3_directa': s(d.DM3),
+                    'DM3_escalar': s(e.DM3),
+                    'DM_suma': s(dm.sumaDM),
+                    'DM_pe': s(dm.dmPe),
+                    'DM_percentil': dm.dmPc != null ? s(dm.dmPc) + '%' : ''
+                };
+
+                rr['PA'] = {
+                    'PA1_directa': s(d.PA1),
+                    'PA1_escalar': s(e.PA1),
+                    'PA2_directa': s(d.PA2),
+                    'PA2_escalar': s(e.PA2),
+                    'PA_suma': s(dm.sumaPA),
+                    'PA_pe': s(dm.paPe),
+                    'PA_percentil': dm.paPc != null ? s(dm.paPc) + '%' : ''
+                };
+
+                rr['E'] = {
+                    'E1_mejor_directa': s(d.E1_mejor),
+                    'E1_mejor_escalar': s(e.E1_mejor),
+                    'E1_otra_directa': s(d.E1_otra),
+                    'E1_otra_escalar': s(e.E1_otra),
+                    'E1_escalar_dual': s(e.E1),
+                    'E2_directa': s(d.E2),
+                    'E2_escalar': s(e.E2),
+                    'E3_mejor_directa': s(d.E3),
+                    'E3_mejor_escalar': s(e.E3_mejor),
+                    'E3_otra_directa': s(d.E3_otra),
+                    'E3_otra_escalar': s(e.E3_otra),
+                    'E3_escalar_dual': s(e.E3),
+                    'E_suma': s(dm.sumaE),
+                    'E_pe': s(dm.ePe),
+                    'E_percentil': dm.ePc != null ? s(dm.ePc) + '%' : ''
+                };
+
+                rr['TOTAL'] = {
+                    'Total_suma_escalares': s(dm.totalSuma),
+                    'Total_pe': s(dm.totalPe),
+                    'Total_percentil': dm.totalPc != null ? s(dm.totalPc) + '%' : ''
+                };
+
+                return rr;
+            }
+
+            function attachEvents() {
+                const inputs = document.querySelectorAll('input[type="number"]');
+                inputs.forEach(inp => {
+                    inp.addEventListener('input', updateEscalares);
+                    inp.addEventListener('change', updateEscalares);
+                });
+
+                var criteriosBox = document.getElementById('criteriosBox');
+                var toggleCriterios = document.getElementById('toggleCriterios');
+                if (toggleCriterios && criteriosBox && window.__MABC2_PREGUNTAS && window.__MABC2_PREGUNTAS.data) {
+                    toggleCriterios.addEventListener('click', function() {
+                        if (criteriosBox.style.display === 'none' || !criteriosBox.style.display) {
+                            var html = '';
+                            window.__MABC2_PREGUNTAS.data.forEach(function(bloq) {
+                                html += '<h4>' + (bloq.bloque || '') + '</h4>';
+                                (bloq.items || []).forEach(function(it) {
+                                    html += '<div class="item-preg"><strong>' + (it.pregunta || '') + '</strong>';
+                                    if (it.criterio) html += '<div class="criterio">Criterio: ' + it.criterio + '</div>';
+                                    if (it.explicacion) html += '<div class="criterio">Explicación: ' + it.explicacion + '</div>';
+                                    html += '</div>';
+                                });
+                            });
+                            criteriosBox.innerHTML = html;
+                            criteriosBox.style.display = 'block';
+                            toggleCriterios.textContent = 'Ocultar criterios del manual';
+                        } else {
+                            criteriosBox.style.display = 'none';
+                            toggleCriterios.textContent = 'Ver criterios y preguntas del manual (incluidas en esta hoja)';
+                        }
+                    });
+                }
+
+                document.getElementById('btnSubmit').addEventListener('click', async () => {
+                    const btn = document.getElementById('btnSubmit');
+                    btn.disabled = true;
+                    btn.textContent = 'Enviando...';
+                    document.getElementById('errorMsg').innerHTML = '';
+
+                    const rawResponses = getRawResponses();
+                    console.log('📤 [MABC2] raw_responses:', rawResponses);
+
+                    // =====================================================================
+                    // FIX: Payload con student_id y test_name cogidos del contexto EMOOTI
+                    // =====================================================================
+                    const payload = {
+                        student_id: studentData ? (studentData.id || studentData.student_id || context.student_id) : null,
+                        test_name: 'M-ABC2',
+                        test_link: testLinkWithParams,
+                        raw_responses: rawResponses,
+                        observations: {},
+                        test_start_timestamp: testStartTimestamp
+                    };
+
+                    console.log('📤 [MABC2] Payload completo:', payload);
+
+                    try {
+                        const res = await fetch(submitUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        const result = await res.json();
+                        console.log('📥 [MABC2] Respuesta servidor:', result);
+
+                        if (result.success) {
+                            document.querySelector('.content').innerHTML = '<div class="success-message" style="width:100%"><h2>✅ Evaluación enviada correctamente</h2><p>Los resultados han sido guardados.</p></div>';
+                            if (window.parent !== window) {
+                                window.parent.postMessage({ type: 'EMOOTI_SUBMIT_SUCCESS' }, '*');
+                            }
+                        } else {
+                            throw new Error(result.error || 'Error al enviar');
+                        }
+                    } catch (err) {
+                        console.error('❌ [MABC2] Error:', err);
+                        document.getElementById('errorMsg').innerHTML = '<div class="error-message">' + err.message + '</div>';
+                        btn.disabled = false;
+                        btn.textContent = 'Enviar Evaluación';
+                    }
+                });
+            }
+
+            function loadBaremosFromEmbed() {
+                if (window.__MABC2_BAREMOS) return window.__MABC2_BAREMOS;
+                const embed = document.getElementById('mabc2-baremos-embed');
+                if (!embed) return null;
+                const raw = (embed.textContent || embed.innerHTML || '').trim().replace(/^\uFEFF/, '');
+                if (!raw) return null;
+                if (raw.indexOf('window.__MABC2_BAREMOS') === 0) {
+                    try {
+                        var start = raw.indexOf('{');
+                        var depth = 0, end = start;
+                        for (var i = start; i < raw.length; i++) {
+                            if (raw[i] === '{') depth++;
+                            else if (raw[i] === '}') { depth--; if (depth === 0) { end = i; break; } }
+                        }
+                        var objStr = raw.slice(start, end + 1);
+                        return (new Function('return ' + objStr))();
+                    } catch (e) {
+                        console.error('❌ [MABC2] Error al extraer baremos del script:', e.message);
+                        return null;
+                    }
+                }
+                try {
+                    return JSON.parse(raw);
+                } catch (e) {
+                    console.error('❌ [MABC2] Error al parsear baremos:', e.message);
+                    return null;
+                }
+            }
+
+            function init() {
+                if (!BAREMOS) BAREMOS = window.__MABC2_BAREMOS || loadBaremosFromEmbed();
+                if (!BAREMOS && typeof window.MABC2_BAREMOS !== 'undefined') BAREMOS = window.MABC2_BAREMOS;
+                if (BAREMOS && BAREMOS.tabla1_por_edad && BAREMOS.tabla2_dimensiones && BAREMOS.tabla3a_total) {
+                    renderForm();
+                    return;
+                }
+                var app = document.getElementById('app');
+                if (app) app.innerHTML = '<div class="content"><div class="error-message"><strong>Error:</strong> No se encontraron los baremos. Abre el archivo <strong>mabc2_corregido.html</strong> (el que contiene las tablas de puntuación).</div></div>';
+            }
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+        })();
+    </script>
+</body>
+</html>
